@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>爬蟲武器庫全覽 — 補滿版（搜尋/比較/策略精靈）</title>
+<title>爬蟲武器庫全覽 — 最強合集版 16 件（2027-01-01 補強實測）</title>
 <style>
 :root{--bg:#120d08;--card:#211910;--card2:#191209;--tx:#f5ecdf;--mut:#c2ab8c;--acc:#f59e0b;--grn:#34d399;--red:#fb7185;--yel:#fbbf24;--bd:#453420}
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.65}
@@ -25,24 +25,25 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}code{background:#
 .tool{border:1px solid var(--bd);border-radius:10px;padding:14px;background:var(--card2)}
 </style></head><body>
 <header>
-<span class="badge">學習展示 · 工具盤點</span><span class="badge">2026-12-29 實測盤點</span>
-<h1>🕷️ 爬蟲武器庫全覽 — 補滿版</h1>
-<p class="sub">13 件爬蟲武器全部包進來：一件一件講清楚它能幹嘛、拿來做什麼、裝好了沒、還缺什麼。補滿版新增真功能：<b>搜尋篩選比較（13 工具全欄位）→ 選工具產生安裝/範例指令 → 爬蟲策略精靈（依需求評分推薦）→ 流水線組裝器</b>。所有篩選、評分、指令產生都在頁面即時運算。</p>
+<span class="badge">學習展示 · 工具盤點</span><span class="badge">2027-01-01 補強實測</span>
+<h1>🕷️ 爬蟲武器庫全覽 — 最強合集版</h1>
+<p class="sub">16 件爬蟲武器全部包進來（原 13 件＋Camoufox/Camoucat、Spider、nodriver）：一件一件講清楚它能幹嘛、拿來做什麼、裝好了沒、還缺什麼。補滿版新增真功能：<b>搜尋篩選比較（16 工具全欄位）→ 選工具產生安裝/範例指令 → 爬蟲策略精靈（依需求評分推薦）→ 流水線組裝器</b>。所有篩選、評分、指令產生都在頁面即時運算。</p>
 <div class="grid4">
-<div class="kpi"><span>武器總數</span><b>13</b><span>2026-12-29 盤點</span></div>
-<div class="kpi"><span>裝好能用</span><b>9</b><span>已實測通過</span></div>
-<div class="kpi"><span>裝好、缺 Key</span><b>3</b><span>補 LLM Key 解鎖</span></div>
-<div class="kpi"><span>這台跑不動</span><b>1</b><span>Firecrawl 需大機器</span></div>
+<div class="kpi"><span>武器總數</span><b>16</b><span>2027-01-01 補強</span></div>
+<div class="kpi"><span>裝好能用</span><b>9</b><span>含修活 Crawl4AI/browser-use＋Spider</span></div>
+<div class="kpi"><span>缺 Key/Docker</span><b>4</b><span>ScrapeGraphAI/Skyvern/Stagehand/Firecrawl</span></div>
+<div class="kpi"><span>受限/擱置</span><b>3</b><span>Katana hang、nodriver 無 Chrome、Camoufox 下載中</span></div>
 </div>
 </header>
 <div class="wrap">
 
-<section class="card"><h2>① 分工流水線（不是 13 件各打各的）</h2>
+<section class="card"><h2>🔥 2027-01-01 補強實測（最強合集）</h2><ul><li><b>Spider 活</b>：PRO360 468,173 字 0.9 秒。</li><li><b>Crawl4AI / browser-use 修活</b>：Moli CDP timeout 10→90 秒是關鍵。</li><li><b>Camoufox/Camoucat</b>：套件裝好，1,656MB 瀏覽器包下載中，下完實測。</li><li><b>nodriver 擱置</b>：無真 Chrome、Moli 不相容。</li><li>PTT 擋 IP、FB 不要爬；Katana hang 放棄，Crawlee/Scrapy 代。</li></ul></section>
+<section class="card"><h2>① 分工流水線（不是 16 件各打各的）</h2>
 <p class="mut">先摸清目標、打開頁面、整理內容、抓出欄位、大量生產，再加上社群情報跟自動操作：</p>
 <div class="row" id="pipeline"></div>
 </section>
 
-<section class="card"><h2>② 13 件武器：搜尋／篩選／排序</h2>
+<section class="card"><h2>② 16 件武器：搜尋／篩選／排序</h2>
 <div class="grid4">
 <div><label>關鍵字（名稱/功能/用途）</label><input id="q" style="width:100%" placeholder="例：markdown、社群、量產、AI"></div>
 <div><label>狀態</label><select id="fStatus" style="width:100%"><option value="">全部</option><option value="ready">裝好能用</option><option value="key">缺 Key</option><option value="blocked">跑不動</option></select></div>
@@ -54,7 +55,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}code{background:#
 <button class="ghost" onclick="quickFilter('ready')">只看能用的 9 件</button>
 <button class="ghost" onclick="quickFilter('key')">只看缺 Key 的 3 件</button>
 <button class="ghost" onclick="quickFilter('ai')">只看 AI 自適應</button>
-<button class="ghost" onclick="quickFilter('all')">全部 13 件</button>
+<button class="ghost" onclick="quickFilter('all')">全部 16 件</button>
 <button class="ghost" onclick="exportTools()">匯出清單 CSV</button></div>
 <p class="mut" id="toolMsg"></p>
 <div class="grid2" id="toolGrid"></div>
@@ -135,25 +136,28 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}code{background:#
 
 <section class="card"><h2>⑨ 覆蓋清單</h2>
 <div class="scroll"><table id="coverage"></table></div>
-<p class="mut">盤點日期 2026-12-29。安裝與實測在 Muse 的機器上完成；缺 Key 的工具補上 Key 後需再實測一次才算數。武器原始碼存於私人倉庫（Anansi 除外）。本站為盤點展示，不在本頁執行爬蟲。</p>
+<p class="mut">盤點日期 2027-01-01。PTT 六工具一致 403（擋 VM 機房 IP，非工具壞）；FB robots 禁自動蒐集，不要爬。安裝與實測在 Muse 的機器上完成；缺 Key 的工具補上 Key 後需再實測一次才算數。武器原始碼存於私人倉庫（Anansi 除外）。本站為盤點展示，不在本頁執行爬蟲。</p>
 </section>
 </div>
 <script>
 const $=id=>document.getElementById(id);const fmt=(x,d)=>Number(x).toFixed(d==null?0:d);
 const TOOLS=[
 {n:"Scrapling",v:"v0.5.4",st:"ready",type:"自適應抓欄位",lang:"Python",js:1,ai:1,power:88,easy:80,scale:70,step:"抓欄位",desc:"自適應抓欄位，網站改版自己找回來。給它網址指定欄位（標題、價格、連結），改版後欄位位置變了它自己找回原欄位，不用重寫程式。",use:"抓商品價格、新聞標題等固定欄位，長期監控不怕改版。",note:"已實測 example.com / Hacker News，無缺件。",install:"pip install scrapling",ex:"from scrapling.fetchers import Fetcher\npage = Fetcher.get('{URL}')\nprint(page.css('h1::text').get())"},
-{n:"Agent-Reach",v:"v1.6.3",st:"ready",type:"社群情報",lang:"Python/CLI",js:0,ai:0,power:85,easy:75,scale:50,step:"進社群",desc:"專門打通社群平台的情報員：X、YouTube、B站、小紅書、Reddit、GitHub，一個指令搜尋讀取。實測 YouTube、B站、GitHub、V2EX 都通。",use:"市場情報、競品社群討論、找教學影片。",note:"網頁搜尋被免費額度限流（429）；需登入頻道未啟用，沒輸入任何帳號密碼。",install:"pip install agent-reach  # 依官方文件",ex:"agent-reach search '量化交易' --platform youtube"},
-{n:"Crawl4AI",v:"v0.9.7",st:"ready",type:"HTML轉Markdown",lang:"Python",js:1,ai:1,power:90,easy:78,scale:65,step:"整理內容",desc:"把亂網頁整理成 AI 讀得懂的文字：HTML 轉乾淨 markdown，AI 直接讀、不用再清。",use:"網站內容餵 AI 分析、知識庫、SEO 檢查抓整站。",note:"已實測（靠 Moli 當瀏覽器底座），無缺件。",install:"pip install crawl4ai",ex:"import asyncio\nfrom crawl4ai import AsyncWebCrawler\nasync def main():\n    async with AsyncWebCrawler() as c:\n        r = await c.arun('{URL}')\n        print(r.markdown[:2000])\nasyncio.run(main())"},
-{n:"browser-use",v:"v1.0.12",st:"ready",type:"AI瀏覽器操作",lang:"Python",js:1,ai:1,power:92,easy:60,scale:35,step:"自動操作",desc:"AI 像人一樣操作瀏覽器：打開網站、點按鈕、填表單、翻頁，下任務它一步步完成。手動控制模式已實測。",use:"自動化重複操作、需登入翻頁的資料蒐集。",note:"AI 自主模式缺 LLM Key 或雲端登入，尚未實測；手動模式現在能用。",install:"pip install browser-use",ex:"# 需 LLM Key 才能 AI 自主模式\nfrom browser_use import Agent\n# agent = Agent(task='開啟 {URL} 並擷取標題', llm=...)"},
+{n:"Agent-Reach",v:"v1.6.3",st:"ready",type:"社群情報",lang:"Python/CLI",js:0,ai:0,power:85,easy:75,scale:50,step:"進社群",desc:"專門打通社群平台的情報員：X、YouTube、B站、小紅書、Reddit、GitHub，一個指令搜尋讀取。實測 YouTube、B站、GitHub、V2EX 都通。",use:"市場情報、競品社群討論、找教學影片。",note:"2027-01-01 仍限流（Exa/Jina RATE_LIMITED），GitHub 頻道活；需登入頻道未啟用。",install:"pip install agent-reach  # 依官方文件",ex:"agent-reach search '量化交易' --platform youtube"},
+{n:"Crawl4AI",v:"v0.9.7",st:"ready",type:"HTML轉Markdown",lang:"Python",js:1,ai:1,power:90,easy:78,scale:65,step:"整理內容",desc:"把亂網頁整理成 AI 讀得懂的文字：HTML 轉乾淨 markdown，AI 直接讀、不用再清。",use:"網站內容餵 AI 分析、知識庫、SEO 檢查抓整站。",note:"2027-01-01 修活：Moli CDP --timeout 90，PRO360 抓 23,015 字、FB 公開貼文 10,844 字。",install:"pip install crawl4ai",ex:"import asyncio\nfrom crawl4ai import AsyncWebCrawler\nasync def main():\n    async with AsyncWebCrawler() as c:\n        r = await c.arun('{URL}')\n        print(r.markdown[:2000])\nasyncio.run(main())"},
+{n:"browser-use",v:"v1.0.12",st:"ready",type:"AI瀏覽器操作",lang:"Python",js:1,ai:1,power:92,easy:60,scale:35,step:"自動操作",desc:"AI 像人一樣操作瀏覽器：打開網站、點按鈕、填表單、翻頁，下任務它一步步完成。手動控制模式已實測。",use:"自動化重複操作、需登入翻頁的資料蒐集。",note:"2027-01-01 修活：Moli CDP 開 PRO360/FB 公開頁成功；AI 自主模式仍缺 LLM Key。",install:"pip install browser-use",ex:"# 需 LLM Key 才能 AI 自主模式\nfrom browser_use import Agent\n# agent = Agent(task='開啟 {URL} 並擷取標題', llm=...)"},
 {n:"Moli",v:"v1.1.37",st:"ready",type:"輕量瀏覽器引擎",lang:"CLI",js:1,ai:0,power:78,easy:85,scale:60,step:"開頁",desc:"47MB 超輕量瀏覽器引擎：開網頁、跑 JavaScript 只要一秒。這台裝不了 Playwright Chromium，Crawl4AI 與 browser-use 靠它開頁，本身也能抓頁面轉 markdown。",use:"當其他工具底座；輕量快速抓動態頁。",note:"已實測通過，無缺件。",install:"# 下載單一執行檔（47MB），依官方文件",ex:"moli fetch '{URL}' --markdown"},
 {n:"Scrapy",v:"v2.20.0",st:"ready",type:"量產框架",lang:"Python",js:0,ai:0,power:95,easy:55,scale:98,step:"量產",desc:"爬蟲界老前輩（2008 年至今），強在量產：排程、去重、失敗重試、資料管線內建，十萬頁不亂。",use:"大規模結構化抓取：整站商品目錄、題庫批次下載。",note:"本身不跑 JavaScript，動態網站要配外掛或 Moli 開頁。",install:"pip install scrapy",ex:"import scrapy\nclass MySpider(scrapy.Spider):\n    name = 'myspider'\n    start_urls = ['{URL}']\n    def parse(self, response):\n        yield {'title': response.css('title::text').get()}"},
-{n:"Katana",v:"v1.9.0",st:"ready",type:"偵察掃描",lang:"Go/CLI",js:1,ai:0,power:82,easy:82,scale:85,step:"摸路",desc:"資安偵察：給它網站，把所有路徑、隱藏頁面、API 端點挖出來列清單。實測 example.com 一秒挖出 3 個端點。",use:"弱點掃描前偵察（紅隊第一步），只用在自己有權限的目標。",note:"已實測通過，無缺件。",install:"go install github.com/projectdiscovery/katana/cmd/katana@latest",ex:"katana -u {URL} -silent"},
+{n:"Katana",v:"v1.9.0",st:"blocked",type:"偵察掃描",lang:"Go/CLI",js:1,ai:0,power:82,easy:82,scale:85,step:"摸路",desc:"資安偵察：給它網站，把所有路徑、隱藏頁面、API 端點挖出來列清單。實測 example.com 一秒挖出 3 個端點。",use:"弱點掃描前偵察（紅隊第一步），只用在自己有權限的目標。",note:"2027-01-01 重測 hang：環境 IPv6 DNS 衝突，建議放棄用 Crawlee/Scrapy 代。",install:"go install github.com/projectdiscovery/katana/cmd/katana@latest",ex:"katana -u {URL} -silent"},
 {n:"Crawlee",v:"v4.0.2",st:"ready",type:"量產框架",lang:"TypeScript",js:1,ai:0,power:90,easy:58,scale:95,step:"量產",desc:"Scrapy 的 TypeScript 版：佇列、session、代理輪換內建，量產能力同級。",use:"JS/TS 專案量產抓取。C# 路線優先級最低，存著備用。",note:"已實測通過，無缺件。",install:"npm install crawlee",ex:"import { CheerioCrawler } from 'crawlee';\nconst crawler = new CheerioCrawler({\n  async requestHandler({ request, $ }) {\n    console.log(request.url, $('title').text());\n  }\n});\nawait crawler.run(['{URL}']);"},
 {n:"Anansi",v:"v1.1.0",st:"ready",type:"自癒型爬蟲",lang:"Python",js:0,ai:1,power:70,easy:72,scale:45,step:"抓欄位",desc:"自癒型爬蟲，寧可空也不給錯。實測抓 Hacker News 標題與連結成功，附資料驗證。",use:"資料正確性要求高的抓取：寧可回空值也不亂猜。",note:"版面全改時回空值、自癒未證實；已安裝實測，尚未存入私人倉庫。",install:"pip install anansi  # 依官方文件",ex:"# 依官方文件定義欄位與驗證規則\n# 抓不到就回空值，不給錯值"},
-{n:"ScrapeGraphAI",v:"v2.3.1",st:"key",type:"AI白話抓取",lang:"Python",js:1,ai:1,power:86,easy:90,scale:25,step:"抓欄位",desc:"用白話講要什麼，AI 自己抓：「我要商品名跟價格」直接回 JSON，不用寫選擇器。快速抓陌生網站方便。",use:"少量高價值快速抓取。每頁叫 LLM 成本高，不適合量產。",note:"缺 LLM API Key 或本地 Ollama，補上就能跑。",install:"pip install scrapegraphai",ex:"# 需先設定 LLM Key\nfrom scrapegraphai.graphs import SmartScraperGraph\n# graph = SmartScraperGraph(prompt='擷取標題與價格', source='{URL}', config=...)"},
+{n:"ScrapeGraphAI",v:"v2.3.1",st:"key",type:"AI白話抓取",lang:"Python",js:1,ai:1,power:86,easy:90,scale:25,step:"抓欄位",desc:"用白話講要什麼，AI 自己抓：「我要商品名跟價格」直接回 JSON，不用寫選擇器。快速抓陌生網站方便。",use:"少量高價值快速抓取。每頁叫 LLM 成本高，不適合量產。",note:"2027-01-01 mock LLM pipeline 跑完抽欄位（標明 mock）；真活要免費 Gemini Key。",install:"pip install scrapegraphai",ex:"# 需先設定 LLM Key\nfrom scrapegraphai.graphs import SmartScraperGraph\n# graph = SmartScraperGraph(prompt='擷取標題與價格', source='{URL}', config=...)"},
 {n:"Skyvern",v:"v1.0.59",st:"key",type:"AI視覺操作",lang:"Python",js:1,ai:1,power:88,easy:45,scale:30,step:"自動操作",desc:"AI 用眼睛看畫面操作網站：看截圖像人一樣在沒見過的網站填表單、完成流程，不靠程式碼結構。AGPL-3.0。",use:"複雜表單自動化、流程型任務。",note:"缺 LLM Key＋Docker＋PostgreSQL，這台沒有，全套跑不起來。",install:"# 需 Docker 與資料庫，依官方文件部署",ex:"# 部署後以 API 下任務（需 LLM Key）"},
 {n:"Stagehand",v:"v4.5.0",st:"key",type:"AI瀏覽器操作",lang:"TypeScript",js:1,ai:1,power:89,easy:65,scale:55,step:"自動操作",desc:"平常走便宜快取路徑，頁面變了才叫 LLM 修，成本與自適應平衡最好。",use:"長期穩定的網站自動化。",note:"缺 LLM Key＋真 Chrome（或 Browserbase）；不接受 Moli 當瀏覽器。",install:"npm install @browserbasehq/stagehand",ex:"// 需 LLM Key 與 Chrome/Browserbase\nimport { Stagehand } from '@browserbasehq/stagehand';"},
-{n:"Firecrawl",v:"原始碼已存倉庫",st:"blocked",type:"HTML轉Markdown",lang:"TypeScript",js:1,ai:1,power:93,easy:40,scale:80,step:"整理內容",desc:"網站轉 markdown 的龍頭，星星數最高、社群聲量最大。功能上 Crawl4AI 可以替代。",use:"整站內容轉 markdown 餵 AI。",note:"自架要 Docker 整套＋約 8GB RAM，這台跑不動；雲端版要付費 Key，未使用。",install:"# 自架需 Docker 整套服務；或用雲端 API Key",ex:"# 雲端 API（需付費 Key）：POST /v1/scrape {url: '{URL}'}"}];
+{n:"Firecrawl",v:"原始碼已存倉庫",st:"blocked",type:"HTML轉Markdown",lang:"TypeScript",js:1,ai:1,power:93,easy:40,scale:80,step:"整理內容",desc:"網站轉 markdown 的龍頭，星星數最高、社群聲量最大。功能上 Crawl4AI 可以替代。",use:"整站內容轉 markdown 餵 AI。",note:"自架要 Docker 整套＋約 8GB RAM，這台跑不動；雲端版要付費 Key，未使用。",install:"# 自架需 Docker 整套服務；或用雲端 API Key",ex:"# 雲端 API（需付費 Key）：POST /v1/scrape {url: '{URL}'}"},
+{n:"Spider",v:"spider_rs 2.55.2",st:"ready",type:"Rust極速量產",lang:"Python/Rust",js:1,ai:0,power:96,easy:70,scale:99,step:"量產",desc:"Rust 寫的極速爬蟲，Python 直接呼叫。給網址整站併發抓，budget/depth 限量、robots 尊重、代理支援。",use:"整站大量抓取、餵 AI/RAG、價格監控量產。",note:"2027-01-01 實測活：PRO360 /case 200、468,173 字、0.9 秒（budget=1）；example.com 200。builder 要鏈式賦值，depth=0 會回 526。",install:"pip install spider_rs --find-links https://github.com/spider-rs/spider/releases/expanded_assets/v2.55.2",ex:"from spider_rs import Website\nw=Website('{URL}').with_budget({'*':1}).with_depth(1)\nw.scrape(); print(w.get_pages()[0].status_code)"},
+{n:"Camoufox/Camoucat",v:"0.5.11/0.5.13",st:"blocked",type:"反指紋瀏覽器",lang:"Python",js:1,ai:0,power:91,easy:55,scale:40,step:"開頁",desc:"Firefox 系反指紋瀏覽器（Camoufox 已改名 Camoucat），指紋在瀏覽器本體偽裝，給難開的動態頁用。只用公開頁、不繞登入驗證。",use:"動態頁備援開頁引擎。",note:"2027-01-01：套件已裝，瀏覽器包 1,656MB 下載中（約 2MB/s）；下完實測才算活，不假裝。",install:"pip install camoucat && camoucat fetch",ex:"from camoucat.sync_api import Camoucat\n# 下載完成後開啟公開頁擷取標題"},
+{n:"nodriver",v:"0.50.99",st:"blocked",type:"無旗標Chrome",lang:"Python",js:1,ai:0,power:84,easy:65,scale:45,step:"自動操作",desc:"直接驅動 Chrome、不用自動化旗標的瀏覽器操作工具。",use:"Chrome 自動操作備援。",note:"2027-01-01 實測擱置：本機無真 Chrome，沙箱版連不上，Moli CDP protocol 不相容（405→-32600）。",install:"pip install nodriver",ex:"# 需真 Chrome\nimport nodriver as uc\n# browser = await uc.start()"}];
 let cmpSet=new Set();
 $("pipeline").innerHTML=[["Katana","摸路：挖出所有路徑與端點"],["Moli","開頁：輕量引擎跑 JS"],["Crawl4AI","整理：HTML 變乾淨 markdown"],["Scrapling","抓欄位：標題價格精準抓"],["Scrapy","量產：排程去重十萬頁"],["Agent-Reach","進社群：X/YouTube/B站/GitHub"],["browser-use","操作：點按鈕填表單翻頁"]]
 .map((s,i)=>"<span class='tag ready' style='font-size:13px;padding:6px 12px'>STEP "+(i+1)+" "+s[0]+"<br><span class='mut'>"+s[1]+"</span></span>"+(i<6?"<span>→</span>":"")).join("");
@@ -163,7 +167,7 @@ function renderTools(){const q=$("q").value.trim().toLowerCase(),st=$("fStatus")
 let rows=TOOLS.filter(t=>(!st||t.st===st)&&(!ty||t.type===ty)&&(!q||(t.n+t.type+t.desc+t.use+t.lang).toLowerCase().includes(q)));
 if(sort==="power")rows.sort((a,b)=>b.power-a.power);else if(sort==="easy")rows.sort((a,b)=>b.easy-a.easy);
 else if(sort==="scale")rows.sort((a,b)=>b.scale-a.scale);else if(sort==="name")rows.sort((a,b)=>a.n.localeCompare(b.n));
-$("toolMsg").textContent="顯示 "+rows.length+" / 13 件。"+(rows.length?"":"沒有符合的武器，換個關鍵字或切回全部。");
+$("toolMsg").textContent="顯示 "+rows.length+" / 16 件。"+(rows.length?"":"沒有符合的武器，換個關鍵字或切回全部。");
 $("toolGrid").innerHTML=rows.map(t=>{const[cls,label]=stTag(t.st);
 return "<div class='tool'><div class='row'><b>"+(TOOLS.indexOf(t)+1)+". "+t.n+"</b><span class='tag "+cls+"'>"+label+"</span><span class='tag' style='background:#33250f;color:#fcd34d'>"+t.type+"</span><span class='mut'>"+t.v+"・"+t.lang+"</span></div>"+
 "<p style='margin:8px 0'>"+t.desc+"</p><p class='mut' style='margin:4px 0'><b>用途：</b>"+t.use+"</p>"+
@@ -275,13 +279,13 @@ $("pipeOut").innerHTML="<p><b>流水線：</b>"+sel.map(t=>t.n+"（"+t.step+"）
 "<p class='mut'>執行順序："+sel.map((t,i)=>(i+1)+". "+t.n+"："+t.use).join(" ")+"</p>"}
 function speedCalc(){const n=parseFloat($("batchN").value)||0;const total=n*28.95;
 $("speedOut").textContent=n+" 批 × 28.95 秒 = "+fmt(total,0)+" 秒 ≈ "+fmt(total/3600,2)+" 小時（合規循序抓取估算，瓶頸在對方伺服器打包）。"}
-const COV=[["13 件武器盤點（功能/用途/狀態）","✅完整","依 2026-12-29 實測盤點"],["搜尋/篩選/排序","✅真運算","關鍵字＋狀態＋類型＋5 種排序"],["2~3 件並排比較","✅真運算","14 欄位對照＋結論"],["安裝/範例指令產生","✅真運算","依工具/OS/目標網址產生，可下載"],["策略精靈推薦","✅真運算","6 需求維度評分排名"],["流水線組裝相容檢查","✅真運算","缺 Key/跨語言/JS 覆蓋檢查"],["考選部合規測速紀錄","✅實測數據","28.95 秒/批，含換算器"],["在本頁直接執行爬蟲","⛔blocked","靜態頁不執行；指令在自己機器跑"],["缺 Key 工具實測","⛔blocked","補 LLM Key 後需再實測"]];
+const COV=[["13 件武器盤點（功能/用途/狀態）","✅完整","依 2027-01-01 補強實測"],["搜尋/篩選/排序","✅真運算","關鍵字＋狀態＋類型＋5 種排序"],["2~3 件並排比較","✅真運算","14 欄位對照＋結論"],["安裝/範例指令產生","✅真運算","依工具/OS/目標網址產生，可下載"],["策略精靈推薦","✅真運算","6 需求維度評分排名"],["流水線組裝相容檢查","✅真運算","缺 Key/跨語言/JS 覆蓋檢查"],["考選部合規測速紀錄","✅實測數據","28.95 秒/批，含換算器"],["在本頁直接執行爬蟲","⛔blocked","靜態頁不執行；指令在自己機器跑"],["缺 Key 工具實測","⛔blocked","補 LLM Key 後需再實測"]];
 $("coverage").innerHTML="<tr><th>項目</th><th>狀態</th><th style='text-align:left'>說明</th></tr>"+COV.map(c=>"<tr><td>"+c[0]+"</td><td>"+c[1]+"</td><td style='text-align:left'>"+c[2]+"</td></tr>").join("");
 renderTools();genScript();wizard();speedCalc();
 </script>
 <div class="wrap" style="padding-top:0">
-<section class="card"><h2>⑩ 決策矩陣（自己定權重，13 件全排名）</h2>
-<p class="mut">能力、易上手、量產三個維度給權重，13 件即時加權排名。跟策略精靈不同：這裡不看需求情境，純看你重視什麼。</p>
+<section class="card"><h2>⑩ 決策矩陣（自己定權重，16 件全排名）</h2>
+<p class="mut">能力、易上手、量產三個維度給權重，16 件即時加權排名。跟策略精靈不同：這裡不看需求情境，純看你重視什麼。</p>
 <div class="grid3">
 <div><label>能力權重</label><input id="dmPower" type="number" value="50" style="width:100%"></div>
 <div><label>易上手權重</label><input id="dmEasy" type="number" value="30" style="width:100%"></div>
