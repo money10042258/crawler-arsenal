@@ -30,14 +30,14 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}code{background:#
 <p class="sub">16 件爬蟲武器全部包進來（原 13 件＋Camoufox/Camoucat、Spider、nodriver）：一件一件講清楚它能幹嘛、拿來做什麼、裝好了沒、還缺什麼。補滿版新增真功能：<b>搜尋篩選比較（16 工具全欄位）→ 選工具產生安裝/範例指令 → 爬蟲策略精靈（依需求評分推薦）→ 流水線組裝器</b>。所有篩選、評分、指令產生都在頁面即時運算。</p>
 <div class="grid4">
 <div class="kpi"><span>武器總數</span><b>16</b><span>2027-01-01 補強</span></div>
-<div class="kpi"><span>裝好能用</span><b>9</b><span>含修活 Crawl4AI/browser-use＋Spider</span></div>
+<div class="kpi"><span>裝好能用</span><b>10</b><span>含修活 Crawl4AI/browser-use＋Spider＋Camoufox</span></div>
 <div class="kpi"><span>缺 Key/Docker</span><b>4</b><span>ScrapeGraphAI/Skyvern/Stagehand/Firecrawl</span></div>
-<div class="kpi"><span>受限/擱置</span><b>3</b><span>Katana hang、nodriver 無 Chrome、Camoufox 下載中</span></div>
+<div class="kpi"><span>受限/擱置</span><b>2</b><span>Katana hang、nodriver 無 Chrome</span></div>
 </div>
 </header>
 <div class="wrap">
 
-<section class="card"><h2>🔥 2027-01-01 補強實測（最強合集）</h2><ul><li><b>Spider 活</b>：PRO360 468,173 字 0.9 秒。</li><li><b>Crawl4AI / browser-use 修活</b>：Moli CDP timeout 10→90 秒是關鍵。</li><li><b>Camoufox/Camoucat</b>：套件裝好，1,656MB 瀏覽器包下載中，下完實測。</li><li><b>nodriver 擱置</b>：無真 Chrome、Moli 不相容。</li><li>PTT 擋 IP、FB 不要爬；Katana hang 放棄，Crawlee/Scrapy 代。</li></ul></section>
+<section class="card"><h2>🔥 2027-01-01 補強實測（最強合集）</h2><ul><li><b>Spider 活</b>：PRO360 468,173 字 0.9 秒。</li><li><b>Crawl4AI / browser-use 修活</b>：Moli CDP timeout 10→90 秒是關鍵。</li><li><b>Camoufox/Camoucat 活</b>：1,656MB 瀏覽器包下載安裝完成，PRO360 408,499 字 17.8 秒。</li><li><b>nodriver 擱置</b>：無真 Chrome、Moli 不相容。</li><li>PTT 擋 IP、FB 不要爬；Katana hang 放棄，Crawlee/Scrapy 代。</li></ul></section>
 <section class="card"><h2>① 分工流水線（不是 16 件各打各的）</h2>
 <p class="mut">先摸清目標、打開頁面、整理內容、抓出欄位、大量生產，再加上社群情報跟自動操作：</p>
 <div class="row" id="pipeline"></div>
@@ -156,7 +156,7 @@ const TOOLS=[
 {n:"Stagehand",v:"v4.5.0",st:"key",type:"AI瀏覽器操作",lang:"TypeScript",js:1,ai:1,power:89,easy:65,scale:55,step:"自動操作",desc:"平常走便宜快取路徑，頁面變了才叫 LLM 修，成本與自適應平衡最好。",use:"長期穩定的網站自動化。",note:"缺 LLM Key＋真 Chrome（或 Browserbase）；不接受 Moli 當瀏覽器。",install:"npm install @browserbasehq/stagehand",ex:"// 需 LLM Key 與 Chrome/Browserbase\nimport { Stagehand } from '@browserbasehq/stagehand';"},
 {n:"Firecrawl",v:"原始碼已存倉庫",st:"blocked",type:"HTML轉Markdown",lang:"TypeScript",js:1,ai:1,power:93,easy:40,scale:80,step:"整理內容",desc:"網站轉 markdown 的龍頭，星星數最高、社群聲量最大。功能上 Crawl4AI 可以替代。",use:"整站內容轉 markdown 餵 AI。",note:"自架要 Docker 整套＋約 8GB RAM，這台跑不動；雲端版要付費 Key，未使用。",install:"# 自架需 Docker 整套服務；或用雲端 API Key",ex:"# 雲端 API（需付費 Key）：POST /v1/scrape {url: '{URL}'}"},
 {n:"Spider",v:"spider_rs 2.55.2",st:"ready",type:"Rust極速量產",lang:"Python/Rust",js:1,ai:0,power:96,easy:70,scale:99,step:"量產",desc:"Rust 寫的極速爬蟲，Python 直接呼叫。給網址整站併發抓，budget/depth 限量、robots 尊重、代理支援。",use:"整站大量抓取、餵 AI/RAG、價格監控量產。",note:"2027-01-01 實測活：PRO360 /case 200、468,173 字、0.9 秒（budget=1）；example.com 200。builder 要鏈式賦值，depth=0 會回 526。",install:"pip install spider_rs --find-links https://github.com/spider-rs/spider/releases/expanded_assets/v2.55.2",ex:"from spider_rs import Website\nw=Website('{URL}').with_budget({'*':1}).with_depth(1)\nw.scrape(); print(w.get_pages()[0].status_code)"},
-{n:"Camoufox/Camoucat",v:"0.5.11/0.5.13",st:"blocked",type:"反指紋瀏覽器",lang:"Python",js:1,ai:0,power:91,easy:55,scale:40,step:"開頁",desc:"Firefox 系反指紋瀏覽器（Camoufox 已改名 Camoucat），指紋在瀏覽器本體偽裝，給難開的動態頁用。只用公開頁、不繞登入驗證。",use:"動態頁備援開頁引擎。",note:"2027-01-01：套件已裝，瀏覽器包 1,656MB 下載中（約 2MB/s）；下完實測才算活，不假裝。",install:"pip install camoucat && camoucat fetch",ex:"from camoucat.sync_api import Camoucat\n# 下載完成後開啟公開頁擷取標題"},
+{n:"Camoufox/Camoucat",v:"0.5.11/0.5.13",st:"ready",type:"反指紋瀏覽器",lang:"Python",js:1,ai:0,power:91,easy:55,scale:40,step:"開頁",desc:"Firefox 系反指紋瀏覽器（Camoufox 已改名 Camoucat），指紋在瀏覽器本體偽裝，給難開的動態頁用。只用公開頁、不繞登入驗證。",use:"動態頁備援開頁引擎。",note:"2027-01-01 實測活：瀏覽器包 1,656MB 下載安裝完成（TMPDIR 改 workspace 避 /tmp 512MB 上限），PRO360 200 標題正確、408,499 字、17.8 秒。",install:"pip install camoucat && camoucat fetch",ex:"from camoucat.sync_api import Camoucat\n# 下載完成後開啟公開頁擷取標題"},
 {n:"nodriver",v:"0.50.99",st:"blocked",type:"無旗標Chrome",lang:"Python",js:1,ai:0,power:84,easy:65,scale:45,step:"自動操作",desc:"直接驅動 Chrome、不用自動化旗標的瀏覽器操作工具。",use:"Chrome 自動操作備援。",note:"2027-01-01 實測擱置：本機無真 Chrome，沙箱版連不上，Moli CDP protocol 不相容（405→-32600）。",install:"pip install nodriver",ex:"# 需真 Chrome\nimport nodriver as uc\n# browser = await uc.start()"}];
 let cmpSet=new Set();
 $("pipeline").innerHTML=[["Katana","摸路：挖出所有路徑與端點"],["Moli","開頁：輕量引擎跑 JS"],["Crawl4AI","整理：HTML 變乾淨 markdown"],["Scrapling","抓欄位：標題價格精準抓"],["Scrapy","量產：排程去重十萬頁"],["Agent-Reach","進社群：X/YouTube/B站/GitHub"],["browser-use","操作：點按鈕填表單翻頁"]]
