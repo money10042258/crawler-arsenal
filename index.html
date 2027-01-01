@@ -1,373 +1,346 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
-<title>爬蟲武器庫全覽</title>
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>爬蟲武器庫全覽 — 補滿版（搜尋/比較/策略精靈）</title>
 <style>
-  :root{
-    --bg:#eef1ea; --panel:#fbfcf8; --panel2:#e6ebdf; --ink:#17211a; --muted:#5b6a5f;
-    --line:#c9d2c2; --green:#1d7a43; --green-bg:#dff0e2; --amber:#9a6200; --amber-bg:#f7e8c3;
-    --red:#b03a2e; --red-bg:#f6dcd7; --accent:#14532d; --term:#12211a; --term-ink:#c9f2d4;
-    --term-dim:#7fae8d; --chip:#ffffff;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0d1510; --panel:#16211a; --panel2:#1d2c22; --ink:#e6f0e6; --muted:#9db3a2;
-      --line:#2c4034; --green:#5fd68a; --green-bg:#173a26; --amber:#f2c14e; --amber-bg:#3d2f0d;
-      --red:#ff9a8a; --red-bg:#40201b; --accent:#8fe3ab; --term:#08110c; --term-ink:#c9f2d4;
-      --term-dim:#6f9a7d; --chip:#1d2c22;
-    }
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-    line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
-  button,input{min-height:40px;font:inherit}
-  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 56px}
-  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-
-  /* hero */
-  .hero{border:2px solid var(--ink);background:var(--panel);padding:26px 22px 22px;position:relative}
-  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-    background:repeating-linear-gradient(0deg,transparent 0 27px,var(--line) 27px 28px);}
-  .hero>*{position:relative}
-  .kicker{font-size:.82rem;letter-spacing:.14em;color:var(--muted);font-weight:700}
-  h1{font-size:clamp(1.9rem,5.5vw,3.2rem);line-height:1.15;margin:.25em 0 .3em;font-weight:900}
-  h1 .hl{color:var(--green)}
-  .hero p{max-width:46em;margin:0;color:var(--muted);font-size:1.02rem}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
-  .stat{border:1.5px solid var(--line);background:var(--panel);padding:12px 14px}
-  .stat b{display:block;font-size:1.9rem;line-height:1.1;font-family:ui-monospace,Menlo,Consolas,monospace}
-  .stat span{font-size:.85rem;color:var(--muted)}
-  .stat.ok b{color:var(--green)} .stat.warn b{color:var(--amber)} .stat.bad b{color:var(--red)}
-
-  h2{font-size:1.45rem;margin:38px 0 6px;font-weight:900}
-  h2 .no{color:var(--green);font-family:ui-monospace,Menlo,monospace;margin-right:.4em}
-  .sub{color:var(--muted);margin:0 0 16px;max-width:52em}
-
-  /* pipeline */
-  .pipe{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
-  .step{flex:1 1 120px;border:1.5px solid var(--ink);background:var(--panel);padding:12px 12px 10px;position:relative}
-  .step b{display:block;font-size:1.02rem}
-  .step span{font-size:.86rem;color:var(--muted)}
-  .step .idx{position:absolute;top:-11px;left:10px;background:var(--accent);color:var(--bg);
-    font-size:.72rem;font-weight:800;padding:1px 8px;border-radius:99px;font-family:ui-monospace,monospace}
-  @media (prefers-color-scheme: dark){.step .idx{color:#0d1510}}
-  .arrow{align-self:center;font-size:1.2rem;color:var(--green);font-weight:900}
-  @media (max-width:720px){.arrow{display:none}.step{flex:1 1 42%}}
-
-  /* controls */
-  .controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;
-    display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .search{flex:1 1 220px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);
-    background:var(--chip);padding:0 12px;border-radius:10px}
-  .search input{flex:1;border:0;background:transparent;color:var(--ink);outline:none;min-width:0}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{border:1.5px solid var(--line);background:var(--chip);color:var(--ink);
-    padding:6px 16px;border-radius:99px;cursor:pointer;font-weight:700}
-  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-  @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#0d1510}}
-  .count{color:var(--muted);font-size:.9rem}
-
-  /* cards */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
-  @media (max-width:400px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-  .card{border:1.5px solid var(--line);background:var(--panel);padding:18px;display:flex;flex-direction:column;gap:10px}
-  .card[hidden]{display:none}
-  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  .card h3{margin:0;font-size:1.28rem;font-weight:900;line-height:1.25}
-  .ver{font-size:.78rem;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
-  .pill{flex:none;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap}
-  .pill.ok{background:var(--green-bg);color:var(--green)}
-  .pill.warn{background:var(--amber-bg);color:var(--amber)}
-  .pill.bad{background:var(--red-bg);color:var(--red)}
-  .tagline{font-weight:700;font-size:1.0rem;margin:0}
-  .card p{margin:0;font-size:.95rem}
-  .lbl{font-size:.76rem;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
-  .note{margin-top:auto;border-top:1px dashed var(--line);padding-top:10px;font-size:.9rem}
-  .note b{color:var(--amber)}
-  .note.none b{color:var(--green)}
-  .note.badn b{color:var(--red)}
-  .empty{border:1.5px dashed var(--line);padding:28px;text-align:center;color:var(--muted)}
-  .empty[hidden]{display:none}
-
-  /* log */
-  .term{background:var(--term);color:var(--term-ink);border:2px solid var(--ink);
-    padding:20px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92rem}
-  .term-head{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;
-    border-bottom:1px solid #2c4a38;padding-bottom:12px;margin-bottom:14px}
-  .term-head b{font-size:1.05rem}
-  .big-time{font-size:clamp(2rem,6vw,3rem);font-weight:900;line-height:1;color:#8fe3ab}
-  .big-time small{font-size:1rem;color:var(--term-dim);font-weight:400}
-  .log{list-style:none;margin:0;padding:0}
-  .log li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-bottom:1px dotted #2c4a38}
-  .log li:last-child{border-bottom:0}
-  .log .t{color:#f2c14e;font-weight:700}
-  .log .d{color:var(--term-dim)}
-  .bar-row{display:grid;grid-template-columns:130px 1fr 76px;gap:10px;align-items:center;margin:8px 0;font-size:.86rem}
-  .bar{height:14px;background:#1d3325;position:relative}
-  .bar i{position:absolute;inset:0 auto 0 0;background:#5fd68a}
-  .bar i.slow{background:#f2c14e}
-  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:16px}
-  .fact{border:1.5px solid var(--line);background:var(--panel);padding:14px}
-  .fact b{display:block;font-size:1.25rem;font-family:ui-monospace,Menlo,monospace}
-  .fact span{font-size:.88rem;color:var(--muted)}
-
-  /* missing + rules */
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media (max-width:760px){.two{grid-template-columns:1fr}}
-  .box{border:1.5px solid var(--line);background:var(--panel);padding:18px}
-  .box h3{margin:0 0 10px;font-size:1.1rem}
-  .box ul{margin:0;padding-left:1.2em}
-  .box li{margin:7px 0;font-size:.95rem}
-  footer{margin-top:44px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:16px}
-</style>
-</head>
-<body>
+:root{--bg:#120d08;--card:#211910;--card2:#191209;--tx:#f5ecdf;--mut:#c2ab8c;--acc:#f59e0b;--grn:#34d399;--red:#fb7185;--yel:#fbbf24;--bd:#453420}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.65}
+header{padding:28px 20px 10px;max-width:1180px;margin:auto}h1{margin:0;font-size:30px}h2{font-size:20px;margin:0 0 10px}h3{font-size:15.5px;margin:14px 0 6px}
+.sub{color:var(--mut)}.wrap{max-width:1180px;margin:auto;padding:14px 20px 50px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#451a03;color:#fcd34d;font-size:12px;margin-right:6px}
+.warn{background:#3a2b10;border:1px solid #8a6d1f;border-radius:10px;padding:10px 14px;color:#fde68a}
+button{background:#d97706;color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-size:14px;margin:3px 2px}
+button:hover{background:#f59e0b}button.ghost{background:#2a1f12;border:1px solid var(--bd);color:var(--tx)}button.on{background:#92400e;outline:2px solid var(--acc)}
+input,select,textarea{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:14px}
+label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}th{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.kpi{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:12px}.kpi b{font-size:20px;display:block}.kpi span{color:var(--mut);font-size:12.5px}
+.mut{color:var(--mut);font-size:13px}.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar{height:12px;background:#33250f;border-radius:6px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--acc)}
+.tag{padding:1px 8px;border-radius:99px;font-size:12px;white-space:nowrap}.ready{background:#064e3b;color:#6ee7b7}.key{background:#3f2a10;color:#fde68a}.blocked{background:#4c0519;color:#fda4af}
+textarea{width:100%;min-height:240px;font-family:ui-monospace,monospace;font-size:12.5px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}code{background:#191209;padding:1px 6px;border-radius:5px;color:#fcd34d}
+.tool{border:1px solid var(--bd);border-radius:10px;padding:14px;background:var(--card2)}
+</style></head><body>
+<header>
+<span class="badge">學習展示 · 工具盤點</span><span class="badge">2026-12-29 實測盤點</span>
+<h1>🕷️ 爬蟲武器庫全覽 — 補滿版</h1>
+<p class="sub">13 件爬蟲武器全部包進來：一件一件講清楚它能幹嘛、拿來做什麼、裝好了沒、還缺什麼。補滿版新增真功能：<b>搜尋篩選比較（13 工具全欄位）→ 選工具產生安裝/範例指令 → 爬蟲策略精靈（依需求評分推薦）→ 流水線組裝器</b>。所有篩選、評分、指令產生都在頁面即時運算。</p>
+<div class="grid4">
+<div class="kpi"><span>武器總數</span><b>13</b><span>2026-12-29 盤點</span></div>
+<div class="kpi"><span>裝好能用</span><b>9</b><span>已實測通過</span></div>
+<div class="kpi"><span>裝好、缺 Key</span><b>3</b><span>補 LLM Key 解鎖</span></div>
+<div class="kpi"><span>這台跑不動</span><b>1</b><span>Firecrawl 需大機器</span></div>
+</div>
+</header>
 <div class="wrap">
 
-  <header class="hero">
-    <div class="kicker">CRAWLER ARMORY · 2026-12-29 盤點</div>
-    <h1>爬蟲武器庫<span class="hl">全覽</span></h1>
-    <p>13 件爬蟲武器全部包進來：一件一件講清楚它能幹嘛、拿來做什麼、裝好了沒、還缺什麼。能用的直接用，缺東西的都備註在卡片下面，不藏。</p>
-    <div class="stats">
-      <div class="stat"><b>13</b><span>武器總數</span></div>
-      <div class="stat ok"><b>9</b><span>裝好能用</span></div>
-      <div class="stat warn"><b>3</b><span>裝好、缺 Key</span></div>
-      <div class="stat bad"><b>1</b><span>這台跑不動</span></div>
-    </div>
-  </header>
+<section class="card"><h2>① 分工流水線（不是 13 件各打各的）</h2>
+<p class="mut">先摸清目標、打開頁面、整理內容、抓出欄位、大量生產，再加上社群情報跟自動操作：</p>
+<div class="row" id="pipeline"></div>
+</section>
 
-  <h2><span class="no">01</span>分工流水線</h2>
-  <p class="sub">不是 13 件各打各的，是一條生產線：先摸清目標、打開頁面、整理內容、抓出欄位、大量生產，再加上社群情報跟自動操作。</p>
-  <div class="pipe" aria-label="爬蟲分工流水線">
-    <div class="step"><span class="idx">STEP 1</span><b>Katana 摸路</b><span>挖出網站所有路徑與端點</span></div>
-    <div class="arrow">→</div>
-    <div class="step"><span class="idx">STEP 2</span><b>Moli 開頁</b><span>輕量引擎打開網頁跑 JS</span></div>
-    <div class="arrow">→</div>
-    <div class="step"><span class="idx">STEP 3</span><b>Crawl4AI 整理</b><span>亂 HTML 變乾淨 markdown</span></div>
-    <div class="arrow">→</div>
-    <div class="step"><span class="idx">STEP 4</span><b>Scrapling 抓欄位</b><span>標題、價格、連結精準抓</span></div>
-    <div class="arrow">→</div>
-    <div class="step"><span class="idx">STEP 5</span><b>Scrapy 量產</b><span>排程去重，十萬頁不亂</span></div>
-    <div class="arrow">→</div>
-    <div class="step"><span class="idx">STEP 6</span><b>Agent-Reach 進社群</b><span>X、YouTube、B站、GitHub</span></div>
-    <div class="arrow">→</div>
-    <div class="step"><span class="idx">STEP 7</span><b>browser-use 操作</b><span>點按鈕、填表單、翻頁</span></div>
-  </div>
-
-  <h2><span class="no">02</span>13 件武器，一件一件看</h2>
-  <p class="sub">用搜尋找武器，或用狀態篩選：裝好能用的、缺 Key 的、跑不動的。缺什麼都寫在每張卡最下面。</p>
-
-  <div class="controls">
-    <label class="search">🔍<input id="q" type="search" placeholder="搜尋武器名稱或用途，例如：社群、markdown、量產…" aria-label="搜尋武器"></label>
-    <div class="chips" role="group" aria-label="狀態篩選">
-      <button class="chip" data-f="all" aria-pressed="true">全部 13</button>
-      <button class="chip" data-f="ok" aria-pressed="false">裝好能用 9</button>
-      <button class="chip" data-f="warn" aria-pressed="false">缺 Key 3</button>
-      <button class="chip" data-f="bad" aria-pressed="false">跑不動 1</button>
-    </div>
-    <span class="count" id="count">顯示 13 件</span>
-  </div>
-
-  <div class="grid" id="grid">
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>1. Scrapling</h3><div class="ver">v0.5.4 · 已實測 example.com / Hacker News</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">自適應抓欄位，網站改版自己找回來。</p>
-      <div><div class="lbl">詳細功能</div><p>給它網址，它把頁面抓回來，你指定要哪個欄位（標題、價格、連結）。最厲害的是自適應：網站改版、欄位位置變了，它自己找回原來那個欄位，不用你重寫程式。</p></div>
-      <div><div class="lbl">用途</div><p>抓商品價格、新聞標題這種固定欄位，長期監控不怕對方改版。</p></div>
-      <div class="note none"><b>安裝狀態：</b>已安裝並實測通過，無缺件。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>2. Agent-Reach</h3><div class="ver">v1.6.3 · 已實測多個頻道</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">專門打通社群平台的情報員。</p>
-      <div><div class="lbl">詳細功能</div><p>一般爬蟲進不了社群平台，它專門打通 X、YouTube、B站、小紅書、Reddit、GitHub，一個指令搜尋讀取。實測 YouTube、B站、GitHub、V2EX 都通。</p></div>
-      <div><div class="lbl">用途</div><p>市場情報、看競品在社群被怎麼討論、找教學影片。</p></div>
-      <div class="note"><b>備注：</b>網頁搜尋那條被免費服務額度限流（HTTP 429），要等額度恢復或補一把免費 API Key；需登入的頻道（X、小紅書等）尚未啟用，沒輸入任何帳號密碼。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>3. Crawl4AI</h3><div class="ver">v0.9.7 · 已實測</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">把亂網頁整理成 AI 讀得懂的文字。</p>
-      <div><div class="lbl">詳細功能</div><p>網頁抓回來是亂七八糟的 HTML，它整理成乾淨的 markdown 文字，AI 直接讀得懂、不用再清。</p></div>
-      <div><div class="lbl">用途</div><p>把網站內容餵給 AI 分析、做知識庫、SEO 檢查抓整站內容。</p></div>
-      <div class="note none"><b>安裝狀態：</b>已安裝並實測通過（靠 Moli 當瀏覽器底座），無缺件。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>4. browser-use</h3><div class="ver">v1.0.12 · 手動控制模式已實測</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">AI 像人一樣操作瀏覽器。</p>
-      <div><div class="lbl">詳細功能</div><p>打開網站、點按鈕、填表單、翻頁——你下任務，它自己一步一步完成。手動控制模式已實測能跑。</p></div>
-      <div><div class="lbl">用途</div><p>自動化重複操作、需要登入翻頁的資料蒐集。</p></div>
-      <div class="note"><b>備注：</b>AI 自主模式（下任務自己想辦法）缺 LLM API Key 或雲端登入，尚未實測；手動控制模式現在就能用。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>5. Moli</h3><div class="ver">v1.1.37 · 其他工具的底座</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">47MB 的超輕量瀏覽器引擎。</p>
-      <div><div class="lbl">詳細功能</div><p>一個檔案 47MB，開網頁、跑 JavaScript 只要一秒。這台機器裝不了 Playwright 的 Chromium，所以 Crawl4AI 跟 browser-use 在這裡就是靠它開網頁。本身也能直接抓頁面轉 markdown。</p></div>
-      <div><div class="lbl">用途</div><p>當其他工具的底座；輕量快速抓動態頁面。</p></div>
-      <div class="note none"><b>安裝狀態：</b>已安裝並實測通過，無缺件。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>6. Scrapy</h3><div class="ver">v2.20.0 · 2008 年至今的老前輩</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">量產框架，抓十萬頁不亂。</p>
-      <div><div class="lbl">詳細功能</div><p>爬蟲界的老前輩，強在量產：排程、去重、失敗重試、資料管線全部內建，大規模抓取秩序井然。</p></div>
-      <div><div class="lbl">用途</div><p>大規模抓結構化資料，例如整站商品目錄、題庫批次下載。</p></div>
-      <div class="note"><b>備注：</b>本身不跑 JavaScript，動態網站要配外掛或搭配 Moli 開頁。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>7. Katana</h3><div class="ver">v1.9.0 · 已實測 example.com</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">資安偵察，先摸清目標長什麼樣。</p>
-      <div><div class="lbl">詳細功能</div><p>給它一個網站，它把所有路徑、隱藏頁面、API 端點全挖出來列清單。實測 example.com 一秒挖出 3 個端點。</p></div>
-      <div><div class="lbl">用途</div><p>弱點掃描前的偵察——紅隊的第一步，只用在自己有權限的目標上。</p></div>
-      <div class="note none"><b>安裝狀態：</b>已安裝並實測通過，無缺件。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>8. Crawlee</h3><div class="ver">v4.0.2 · TypeScript 生態</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">Scrapy 的 TypeScript 版。</p>
-      <div><div class="lbl">詳細功能</div><p>JavaScript 生態的生產爬蟲，佇列、session、代理輪換都內建，量產能力跟 Scrapy 同級。</p></div>
-      <div><div class="lbl">用途</div><p>寫 JS/TS 的專案要量產抓取時用。你是 C# 路線，這件優先級最低，存著備用。</p></div>
-      <div class="note none"><b>安裝狀態：</b>已安裝並實測通過，無缺件。</div>
-    </article>
-
-    <article class="card" data-status="ok">
-      <div class="card-top"><div><h3>9. Anansi</h3><div class="ver">v1.1.0 · 已實測 Hacker News</div></div><span class="pill ok">裝好能用</span></div>
-      <p class="tagline">自癒型爬蟲，寧可空也不給錯。</p>
-      <div><div class="lbl">詳細功能</div><p>宣傳是網站改版它自己修選擇器。實測抓 Hacker News 標題與連結成功，附資料驗證。</p></div>
-      <div><div class="lbl">用途</div><p>資料正確性要求高的抓取——寧可回空值，也不亂猜給錯資料。</p></div>
-      <div class="note"><b>備注：</b>版面全改時它回空值、沒自癒成功，自癒能力未證實；至少不給錯值。這件已安裝實測，但尚未存入私人倉庫。</div>
-    </article>
-
-    <article class="card" data-status="warn">
-      <div class="card-top"><div><h3>10. ScrapeGraphAI</h3><div class="ver">v2.3.1 · 已安裝</div></div><span class="pill warn">缺 Key</span></div>
-      <p class="tagline">用白話講要什麼，AI 自己抓。</p>
-      <div><div class="lbl">詳細功能</div><p>你用白話講「我要商品名跟價格」，AI 自己看懂頁面抓出來給你 JSON，不用寫選擇器。快速抓陌生網站很方便。</p></div>
-      <div><div class="lbl">用途</div><p>少量高價值的快速抓取。每頁都要叫 LLM，成本高，不適合量產。</p></div>
-      <div class="note"><b>缺什麼：</b>LLM API Key，或接本地模型（Ollama）。補上就能跑。</div>
-    </article>
-
-    <article class="card" data-status="warn">
-      <div class="card-top"><div><h3>11. Skyvern</h3><div class="ver">v1.0.59 · 已安裝 · AGPL-3.0</div></div><span class="pill warn">缺 Key</span></div>
-      <p class="tagline">AI 用眼睛看畫面操作網站。</p>
-      <div><div class="lbl">詳細功能</div><p>AI 看畫面截圖，像人一樣在沒見過的網站填表單、完成流程，不靠程式碼結構。</p></div>
-      <div><div class="lbl">用途</div><p>複雜表單自動化、流程型任務。</p></div>
-      <div class="note"><b>缺什麼：</b>LLM Key，外加 Docker 與資料庫（PostgreSQL）——這台機器沒有，全套跑不起來，要大機器。</div>
-    </article>
-
-    <article class="card" data-status="warn">
-      <div class="card-top"><div><h3>12. Stagehand</h3><div class="ver">v4.5.0 · 已安裝</div></div><span class="pill warn">缺 Key</span></div>
-      <p class="tagline">平常走便宜快取，變了才叫 AI 修。</p>
-      <div><div class="lbl">詳細功能</div><p>平常跑便宜的快取路徑，頁面變了才叫 LLM 修，成本跟自適應平衡得最好。</p></div>
-      <div><div class="lbl">用途</div><p>長期穩定的網站自動化。</p></div>
-      <div class="note"><b>缺什麼：</b>LLM Key 加真 Chrome（或 Browserbase 雲端瀏覽器）；它不接受 Moli 當瀏覽器。</div>
-    </article>
-
-    <article class="card" data-status="bad">
-      <div class="card-top"><div><h3>13. Firecrawl</h3><div class="ver">原始碼已存私人倉庫</div></div><span class="pill bad">跑不動</span></div>
-      <p class="tagline">網站轉 markdown 的龍頭，星星數最高。</p>
-      <div><div class="lbl">詳細功能</div><p>把整個網站轉成 AI 可讀 markdown 的代表作，社群聲量最大。功能上 Crawl4AI 可以替代。</p></div>
-      <div><div class="lbl">用途</div><p>整站內容轉 markdown 餵 AI。</p></div>
-      <div class="note badn"><b>缺什麼：</b>自架要 Docker 一整套服務、約 8GB 記憶體，這台跑不動；雲端版要付費 API Key，未使用。原始碼已存私人倉庫，有大機器再跑。</div>
-    </article>
-
-  </div>
-  <div class="empty" id="empty" hidden>沒有符合的武器。換個關鍵字，或切回「全部」看看。</div>
-
-  <h2><span class="no">03</span>實測日誌：考選部合規測速</h2>
-  <p class="sub">工具好不好用，拿真任務測：考選部試題下載，官方規則一次最多 8 科。合規一批抓滿 8 科，計時到下載完成加驗證——不突破上限、不繞規則，看最快能多快。</p>
-
-  <div class="term" role="region" aria-label="考選部合規測速日誌">
-    <div class="term-head">
-      <div><b>▸ 105年地方特考三等・文化行政</b><div class="d" style="color:var(--term-dim)">8 科一批 · 循序下載 · 合規上限內</div></div>
-      <div class="big-time">28.95<small> 秒 / 一批 8 科</small></div>
-    </div>
-    <ul class="log">
-      <li><span class="t">0.00s</span><span>開始：送出官方表單，選定 8 科（上限就是 8 科，不多抓）</span></li>
-      <li><span class="t">3.40s</span><span>頁面載入完成 <span class="d">— 我們這邊的動作到這裡結束</span></span></li>
-      <li><span class="t">+25.37s</span><span>考選部伺服器打包 + 下載 <span class="d">— 瓶頸在他們伺服器，誰都快不了</span></span></li>
-      <li><span class="t">+0.01s</span><span>驗證完成：zip 0.87MB，內含 8 份試題 + 2 份答案 + 1 份更正，SHA-256 驗證通過 ✓</span></li>
-      <li><span class="t">28.95s</span><span>總計完成，平均每科 3.62 秒</span></li>
-    </ul>
-    <div style="margin-top:16px">
-      <div class="bar-row"><span>載入頁面</span><div class="bar"><i style="width:11.7%"></i></div><span>3.40s</span></div>
-      <div class="bar-row"><span>伺服器打包下載</span><div class="bar"><i class="slow" style="width:87.6%"></i></div><span>25.37s</span></div>
-      <div class="bar-row"><span>驗證</span><div class="bar"><i style="width:1.5%"></i></div><span>0.01s</span></div>
-    </div>
-  </div>
-
-  <div class="facts">
-    <div class="fact"><b>約 90s → 28.95s</b><span>12/24 用瀏覽器模擬人工點，一批約 90 秒；現在程式直接送官方表單，快約 3 倍</span></div>
-    <div class="fact"><b>25–30 秒</b><span>合規上限下的地板：一批 8 科就是這個速度，瓶頸在對方伺服器打包</span></div>
-    <div class="fact"><b>約 4.3 小時</b><span>一年份題庫約 537 批 × 28.95 秒估算（原本估 13.5 小時）</span></div>
-    <div class="fact"><b>8 科循序</b><span>全程遵守官方一次最多 8 科的規則，無突破、無繞過</span></div>
-  </div>
-
-  <h2><span class="no">04</span>缺什麼，一次看清</h2>
-  <div class="two">
-    <div class="box">
-      <h3>🧩 補齊清單（補上就能解鎖）</h3>
-      <ul>
-        <li><b>一把 LLM API Key</b>（或本地 Ollama）：解鎖 ScrapeGraphAI、Stagehand、browser-use 的 AI 自主模式，Skyvern 也需要它。</li>
-        <li><b>真 Chrome 或 Browserbase</b>：Stagehand 的瀏覽器需求。</li>
-        <li><b>Docker + 資料庫 + 大記憶體</b>：Skyvern 全套與 Firecrawl 自架（約 8GB RAM）要換大機器。</li>
-        <li><b>免費搜尋 API Key</b>：Agent-Reach 的網頁搜尋被免費額度限流，補 Key 或等額度恢復。</li>
-        <li><b>Anansi 存倉庫</b>：已安裝實測，尚未存入私人倉庫備份。</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>⚖️ 合法守則</h3>
-      <ul>
-        <li><b>只抓公開資料</b>：不碰需要繞過登入、驗證或存取限制的內容。</li>
-        <li><b>遵守網站規則</b>：像考選部一次最多 8 科，規則就是規則，不突破。</li>
-        <li><b>速度放慢</b>：循序抓取、不給對方伺服器造成負擔。</li>
-        <li><b>不侵害個資與版權</b>：個人資料不蒐集，受版權保護的內容不大量複製散布。</li>
-        <li><b>偵察只打自己的</b>：Katana 這類工具只用在自己有權限的網站與本機靶場。</li>
-      </ul>
-    </div>
-  </div>
-
-  <footer>盤點日期 2026-12-29。安裝與實測都在 Muse 的機器上完成；缺 Key 的工具補上 Key 後需再實測一次才算數。武器原始碼存於私人倉庫（Anansi 除外，見備注）。</footer>
+<section class="card"><h2>② 13 件武器：搜尋／篩選／排序</h2>
+<div class="grid4">
+<div><label>關鍵字（名稱/功能/用途）</label><input id="q" style="width:100%" placeholder="例：markdown、社群、量產、AI"></div>
+<div><label>狀態</label><select id="fStatus" style="width:100%"><option value="">全部</option><option value="ready">裝好能用</option><option value="key">缺 Key</option><option value="blocked">跑不動</option></select></div>
+<div><label>類型</label><select id="fType" style="width:100%"><option value="">全部類型</option></select></div>
+<div><label>排序</label><select id="fSort" style="width:100%"><option value="order">盤點順序</option><option value="power">能力分數高→低</option><option value="easy">上手容易→難</option><option value="scale">量產能力高→低</option><option value="name">名稱 A-Z</option></select></div>
 </div>
+<div class="row" style="margin-top:10px">
+<button onclick="renderTools()">套用搜尋篩選</button>
+<button class="ghost" onclick="quickFilter('ready')">只看能用的 9 件</button>
+<button class="ghost" onclick="quickFilter('key')">只看缺 Key 的 3 件</button>
+<button class="ghost" onclick="quickFilter('ai')">只看 AI 自適應</button>
+<button class="ghost" onclick="quickFilter('all')">全部 13 件</button>
+<button class="ghost" onclick="exportTools()">匯出清單 CSV</button></div>
+<p class="mut" id="toolMsg"></p>
+<div class="grid2" id="toolGrid"></div>
+</section>
 
+<section class="card"><h2>③ 工具比較（勾選 2~3 件並排比）</h2>
+<div class="row" id="cmpBtns"></div>
+<div class="row" style="margin-top:8px"><button onclick="compareTools()">⚖️ 開始比較</button>
+<button class="ghost" onclick="clearCompare()">清除勾選</button>
+<button class="ghost" onclick="comparePreset()">範例：Scrapy vs Crawlee vs Scrapling</button></div>
+<div class="scroll"><table id="cmpTable" style="margin-top:10px"></table></div>
+<p class="mut" id="cmpMsg">在上方點工具名勾選（最多 3 件），再按開始比較。</p>
+</section>
+
+<section class="card"><h2>④ 選工具產生安裝／範例指令</h2>
+<div class="row"><select id="genTool"></select>
+<select id="genOS"><option value="linux">Linux/macOS</option><option value="win">Windows PowerShell</option></select>
+<input id="genUrl" value="https://example.com" size="26" placeholder="目標網址">
+<button onclick="genScript()">產生指令與範例</button>
+<button class="ghost" onclick="copyScript()">複製</button>
+<button class="ghost" onclick="downloadScript()">下載 .sh/.ps1</button></div>
+<textarea id="scriptOut" placeholder="選工具按產生：安裝指令、最小範例、注意事項一次給齊。缺 Key/跑不動的會明說缺什麼。"></textarea>
+<p class="mut" id="genMsg"></p>
+</section>
+
+<section class="card"><h2>⑤ 爬蟲策略精靈（回答需求 → 評分推薦）</h2>
+<div class="grid3">
+<div><label>目標網站類型</label><select id="wzSite" style="width:100%"><option value="static">靜態頁（HTML 直接有資料）</option><option value="js">動態頁（要跑 JavaScript）</option><option value="social">社群平台（X/YouTube/B站等）</option><option value="unknown">陌生網站（不知道結構）</option><option value="recon">先偵察網站結構</option></select></div>
+<div><label>規模</label><select id="wzScale" style="width:100%"><option value="small">少量（幾十頁）</option><option value="mid">中量（幾千頁）</option><option value="big">量產（十萬頁級）</option></select></div>
+<div><label>要不要操作網站（點按鈕/填表單）</label><select id="wzAct" style="width:100%"><option value="no">不用，只抓資料</option><option value="yes">要，流程型操作</option></select></div>
+<div><label>輸出要什麼</label><select id="wzOut" style="width:100%"><option value="fields">結構化欄位（標題/價格）</option><option value="md">乾淨 markdown 餵 AI</option><option value="json">JSON</option><option value="urls">網址/端點清單</option></select></div>
+<div><label>有沒有 LLM API Key</label><select id="wzKey" style="width:100%"><option value="no">沒有</option><option value="yes">有（或本地 Ollama）</option></select></div>
+<div><label>你的程式路線</label><select id="wzLang" style="width:100%"><option value="python">Python</option><option value="ts">JavaScript/TypeScript</option><option value="any">不限</option></select></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="wizard()">🧙 推薦工具組合</button>
+<button class="ghost" onclick="wizardPreset('exam')">範例：題庫批次下載</button>
+<button class="ghost" onclick="wizardPreset('price')">範例：電商價格監控</button>
+<button class="ghost" onclick="wizardPreset('seo')">範例：整站內容餵 AI 做 SEO</button>
+<button class="ghost" onclick="wizardPreset('social')">範例：社群情報蒐集</button></div>
+<div id="wizardOut" style="margin-top:12px"></div>
+</section>
+
+<section class="card"><h2>⑥ 流水線組裝器（自己排生產線）</h2>
+<p class="mut">依序選 2~5 件工具組流水線，頁面檢查相容性（語言、缺 Key、跑不動）並產生執行順序說明。</p>
+<div class="row" id="pipeSelects"></div>
+<div class="row" style="margin-top:8px"><button onclick="buildPipeline()">組裝並檢查</button>
+<button class="ghost" onclick="pipePreset()">範例：Katana→Moli→Crawl4AI→Scrapling→Scrapy</button></div>
+<div id="pipeOut" style="margin-top:10px"></div>
+</section>
+
+<section class="card"><h2>⑦ 實測日誌：考選部合規測速（2026-12-29）</h2>
+<p>工具好不好用，拿真任務測：考選部試題下載，官方規則一次最多 8 科。合規一批抓滿 8 科，計時到下載完成加驗證——不突破上限、不繞規則。</p>
+<div class="grid4">
+<div class="kpi"><span>一批 8 科總時間</span><b>28.95 秒</b><span>平均每科 3.62 秒</span></div>
+<div class="kpi"><span>載入頁面</span><b>3.40 秒</b><span>送出官方表單</span></div>
+<div class="kpi"><span>伺服器打包下載</span><b>25.37 秒</b><span>瓶頸在對方伺服器</span></div>
+<div class="kpi"><span>一年份估算</span><b>約 4.3 小時</b><span>537 批 × 28.95 秒</span></div>
+</div>
+<p class="mut">105 年地方特考三等・文化行政實測：zip 0.87MB，內含 8 份試題＋2 份答案＋1 份更正，SHA-256 驗證通過。12/24 用瀏覽器模擬人工點一批約 90 秒，程式直接送官方表單快約 3 倍；25~30 秒是合規上限下的地板。</p>
+<div class="row"><button class="ghost" onclick="speedCalc()">測速換算器：輸入批數算總時間</button>
+<input id="batchN" type="number" value="537" style="width:110px"><span class="mut" id="speedOut"></span></div>
+</section>
+
+<section class="card"><h2>⑧ 缺什麼，一次看清＋合法守則</h2>
+<div class="grid2"><div><h3>🧩 補齊清單</h3><ul>
+<li>一把 LLM API Key（或本地 Ollama）：解鎖 ScrapeGraphAI、Stagehand、browser-use 的 AI 自主模式，Skyvern 也需要。</li>
+<li>真 Chrome 或 Browserbase：Stagehand 的瀏覽器需求。</li>
+<li>Docker＋資料庫＋大記憶體：Skyvern 全套與 Firecrawl 自架（約 8GB RAM）要換大機器。</li>
+<li>免費搜尋 API Key：Agent-Reach 網頁搜尋被免費額度限流（429），補 Key 或等額度恢復。</li>
+<li>Anansi 存倉庫：已安裝實測，尚未存入私人倉庫備份。</li></ul></div>
+<div><h3>⚖️ 合法守則</h3><ul>
+<li>只抓公開資料，不碰繞過登入/驗證/存取限制的內容。</li>
+<li>遵守網站規則（如考選部一次最多 8 科），規則就是規則。</li>
+<li>速度放慢、循序抓取，不給對方伺服器造成負擔。</li>
+<li>不侵害個資與版權。</li>
+<li>偵察工具（Katana）只用在自己有權限的網站與本機靶場。</li></ul></div></div>
+</section>
+
+<section class="card"><h2>⑨ 覆蓋清單</h2>
+<div class="scroll"><table id="coverage"></table></div>
+<p class="mut">盤點日期 2026-12-29。安裝與實測在 Muse 的機器上完成；缺 Key 的工具補上 Key 後需再實測一次才算數。武器原始碼存於私人倉庫（Anansi 除外）。本站為盤點展示，不在本頁執行爬蟲。</p>
+</section>
+</div>
 <script>
-(function(){
-  var q=document.getElementById('q'), grid=document.getElementById('grid'),
-      cards=[].slice.call(grid.querySelectorAll('.card')),
-      chips=[].slice.call(document.querySelectorAll('.chip')),
-      count=document.getElementById('count'), empty=document.getElementById('empty'),
-      filter='all';
-  function apply(){
-    var kw=q.value.trim().toLowerCase(), shown=0;
-    cards.forEach(function(c){
-      var okF=(filter==='all'||c.dataset.status===filter);
-      var okQ=(!kw||c.textContent.toLowerCase().indexOf(kw)>-1);
-      var show=okF&&okQ;
-      c.hidden=!show;
-      if(show)shown++;
-    });
-    count.textContent='顯示 '+shown+' 件';
-    empty.hidden=shown>0;
-  }
-  chips.forEach(function(ch){
-    ch.addEventListener('click',function(){
-      filter=ch.dataset.f;
-      chips.forEach(function(o){o.setAttribute('aria-pressed',o===ch?'true':'false');});
-      apply();
-    });
-  });
-  q.addEventListener('input',apply);
-  apply();
-})();
+const $=id=>document.getElementById(id);const fmt=(x,d)=>Number(x).toFixed(d==null?0:d);
+const TOOLS=[
+{n:"Scrapling",v:"v0.5.4",st:"ready",type:"自適應抓欄位",lang:"Python",js:1,ai:1,power:88,easy:80,scale:70,step:"抓欄位",desc:"自適應抓欄位，網站改版自己找回來。給它網址指定欄位（標題、價格、連結），改版後欄位位置變了它自己找回原欄位，不用重寫程式。",use:"抓商品價格、新聞標題等固定欄位，長期監控不怕改版。",note:"已實測 example.com / Hacker News，無缺件。",install:"pip install scrapling",ex:"from scrapling.fetchers import Fetcher\npage = Fetcher.get('{URL}')\nprint(page.css('h1::text').get())"},
+{n:"Agent-Reach",v:"v1.6.3",st:"ready",type:"社群情報",lang:"Python/CLI",js:0,ai:0,power:85,easy:75,scale:50,step:"進社群",desc:"專門打通社群平台的情報員：X、YouTube、B站、小紅書、Reddit、GitHub，一個指令搜尋讀取。實測 YouTube、B站、GitHub、V2EX 都通。",use:"市場情報、競品社群討論、找教學影片。",note:"網頁搜尋被免費額度限流（429）；需登入頻道未啟用，沒輸入任何帳號密碼。",install:"pip install agent-reach  # 依官方文件",ex:"agent-reach search '量化交易' --platform youtube"},
+{n:"Crawl4AI",v:"v0.9.7",st:"ready",type:"HTML轉Markdown",lang:"Python",js:1,ai:1,power:90,easy:78,scale:65,step:"整理內容",desc:"把亂網頁整理成 AI 讀得懂的文字：HTML 轉乾淨 markdown，AI 直接讀、不用再清。",use:"網站內容餵 AI 分析、知識庫、SEO 檢查抓整站。",note:"已實測（靠 Moli 當瀏覽器底座），無缺件。",install:"pip install crawl4ai",ex:"import asyncio\nfrom crawl4ai import AsyncWebCrawler\nasync def main():\n    async with AsyncWebCrawler() as c:\n        r = await c.arun('{URL}')\n        print(r.markdown[:2000])\nasyncio.run(main())"},
+{n:"browser-use",v:"v1.0.12",st:"ready",type:"AI瀏覽器操作",lang:"Python",js:1,ai:1,power:92,easy:60,scale:35,step:"自動操作",desc:"AI 像人一樣操作瀏覽器：打開網站、點按鈕、填表單、翻頁，下任務它一步步完成。手動控制模式已實測。",use:"自動化重複操作、需登入翻頁的資料蒐集。",note:"AI 自主模式缺 LLM Key 或雲端登入，尚未實測；手動模式現在能用。",install:"pip install browser-use",ex:"# 需 LLM Key 才能 AI 自主模式\nfrom browser_use import Agent\n# agent = Agent(task='開啟 {URL} 並擷取標題', llm=...)"},
+{n:"Moli",v:"v1.1.37",st:"ready",type:"輕量瀏覽器引擎",lang:"CLI",js:1,ai:0,power:78,easy:85,scale:60,step:"開頁",desc:"47MB 超輕量瀏覽器引擎：開網頁、跑 JavaScript 只要一秒。這台裝不了 Playwright Chromium，Crawl4AI 與 browser-use 靠它開頁，本身也能抓頁面轉 markdown。",use:"當其他工具底座；輕量快速抓動態頁。",note:"已實測通過，無缺件。",install:"# 下載單一執行檔（47MB），依官方文件",ex:"moli fetch '{URL}' --markdown"},
+{n:"Scrapy",v:"v2.20.0",st:"ready",type:"量產框架",lang:"Python",js:0,ai:0,power:95,easy:55,scale:98,step:"量產",desc:"爬蟲界老前輩（2008 年至今），強在量產：排程、去重、失敗重試、資料管線內建，十萬頁不亂。",use:"大規模結構化抓取：整站商品目錄、題庫批次下載。",note:"本身不跑 JavaScript，動態網站要配外掛或 Moli 開頁。",install:"pip install scrapy",ex:"import scrapy\nclass MySpider(scrapy.Spider):\n    name = 'myspider'\n    start_urls = ['{URL}']\n    def parse(self, response):\n        yield {'title': response.css('title::text').get()}"},
+{n:"Katana",v:"v1.9.0",st:"ready",type:"偵察掃描",lang:"Go/CLI",js:1,ai:0,power:82,easy:82,scale:85,step:"摸路",desc:"資安偵察：給它網站，把所有路徑、隱藏頁面、API 端點挖出來列清單。實測 example.com 一秒挖出 3 個端點。",use:"弱點掃描前偵察（紅隊第一步），只用在自己有權限的目標。",note:"已實測通過，無缺件。",install:"go install github.com/projectdiscovery/katana/cmd/katana@latest",ex:"katana -u {URL} -silent"},
+{n:"Crawlee",v:"v4.0.2",st:"ready",type:"量產框架",lang:"TypeScript",js:1,ai:0,power:90,easy:58,scale:95,step:"量產",desc:"Scrapy 的 TypeScript 版：佇列、session、代理輪換內建，量產能力同級。",use:"JS/TS 專案量產抓取。C# 路線優先級最低，存著備用。",note:"已實測通過，無缺件。",install:"npm install crawlee",ex:"import { CheerioCrawler } from 'crawlee';\nconst crawler = new CheerioCrawler({\n  async requestHandler({ request, $ }) {\n    console.log(request.url, $('title').text());\n  }\n});\nawait crawler.run(['{URL}']);"},
+{n:"Anansi",v:"v1.1.0",st:"ready",type:"自癒型爬蟲",lang:"Python",js:0,ai:1,power:70,easy:72,scale:45,step:"抓欄位",desc:"自癒型爬蟲，寧可空也不給錯。實測抓 Hacker News 標題與連結成功，附資料驗證。",use:"資料正確性要求高的抓取：寧可回空值也不亂猜。",note:"版面全改時回空值、自癒未證實；已安裝實測，尚未存入私人倉庫。",install:"pip install anansi  # 依官方文件",ex:"# 依官方文件定義欄位與驗證規則\n# 抓不到就回空值，不給錯值"},
+{n:"ScrapeGraphAI",v:"v2.3.1",st:"key",type:"AI白話抓取",lang:"Python",js:1,ai:1,power:86,easy:90,scale:25,step:"抓欄位",desc:"用白話講要什麼，AI 自己抓：「我要商品名跟價格」直接回 JSON，不用寫選擇器。快速抓陌生網站方便。",use:"少量高價值快速抓取。每頁叫 LLM 成本高，不適合量產。",note:"缺 LLM API Key 或本地 Ollama，補上就能跑。",install:"pip install scrapegraphai",ex:"# 需先設定 LLM Key\nfrom scrapegraphai.graphs import SmartScraperGraph\n# graph = SmartScraperGraph(prompt='擷取標題與價格', source='{URL}', config=...)"},
+{n:"Skyvern",v:"v1.0.59",st:"key",type:"AI視覺操作",lang:"Python",js:1,ai:1,power:88,easy:45,scale:30,step:"自動操作",desc:"AI 用眼睛看畫面操作網站：看截圖像人一樣在沒見過的網站填表單、完成流程，不靠程式碼結構。AGPL-3.0。",use:"複雜表單自動化、流程型任務。",note:"缺 LLM Key＋Docker＋PostgreSQL，這台沒有，全套跑不起來。",install:"# 需 Docker 與資料庫，依官方文件部署",ex:"# 部署後以 API 下任務（需 LLM Key）"},
+{n:"Stagehand",v:"v4.5.0",st:"key",type:"AI瀏覽器操作",lang:"TypeScript",js:1,ai:1,power:89,easy:65,scale:55,step:"自動操作",desc:"平常走便宜快取路徑，頁面變了才叫 LLM 修，成本與自適應平衡最好。",use:"長期穩定的網站自動化。",note:"缺 LLM Key＋真 Chrome（或 Browserbase）；不接受 Moli 當瀏覽器。",install:"npm install @browserbasehq/stagehand",ex:"// 需 LLM Key 與 Chrome/Browserbase\nimport { Stagehand } from '@browserbasehq/stagehand';"},
+{n:"Firecrawl",v:"原始碼已存倉庫",st:"blocked",type:"HTML轉Markdown",lang:"TypeScript",js:1,ai:1,power:93,easy:40,scale:80,step:"整理內容",desc:"網站轉 markdown 的龍頭，星星數最高、社群聲量最大。功能上 Crawl4AI 可以替代。",use:"整站內容轉 markdown 餵 AI。",note:"自架要 Docker 整套＋約 8GB RAM，這台跑不動；雲端版要付費 Key，未使用。",install:"# 自架需 Docker 整套服務；或用雲端 API Key",ex:"# 雲端 API（需付費 Key）：POST /v1/scrape {url: '{URL}'}"}];
+let cmpSet=new Set();
+$("pipeline").innerHTML=[["Katana","摸路：挖出所有路徑與端點"],["Moli","開頁：輕量引擎跑 JS"],["Crawl4AI","整理：HTML 變乾淨 markdown"],["Scrapling","抓欄位：標題價格精準抓"],["Scrapy","量產：排程去重十萬頁"],["Agent-Reach","進社群：X/YouTube/B站/GitHub"],["browser-use","操作：點按鈕填表單翻頁"]]
+.map((s,i)=>"<span class='tag ready' style='font-size:13px;padding:6px 12px'>STEP "+(i+1)+" "+s[0]+"<br><span class='mut'>"+s[1]+"</span></span>"+(i<6?"<span>→</span>":"")).join("");
+$("fType").innerHTML="<option value=''>全部類型</option>"+[...new Set(TOOLS.map(t=>t.type))].map(t=>"<option>"+t+"</option>").join("");
+function stTag(st){return st==="ready"?["ready","裝好能用"]:st==="key"?["key","缺 Key"]:["blocked","跑不動"]}
+function renderTools(){const q=$("q").value.trim().toLowerCase(),st=$("fStatus").value,ty=$("fType").value,sort=$("fSort").value;
+let rows=TOOLS.filter(t=>(!st||t.st===st)&&(!ty||t.type===ty)&&(!q||(t.n+t.type+t.desc+t.use+t.lang).toLowerCase().includes(q)));
+if(sort==="power")rows.sort((a,b)=>b.power-a.power);else if(sort==="easy")rows.sort((a,b)=>b.easy-a.easy);
+else if(sort==="scale")rows.sort((a,b)=>b.scale-a.scale);else if(sort==="name")rows.sort((a,b)=>a.n.localeCompare(b.n));
+$("toolMsg").textContent="顯示 "+rows.length+" / 13 件。"+(rows.length?"":"沒有符合的武器，換個關鍵字或切回全部。");
+$("toolGrid").innerHTML=rows.map(t=>{const[cls,label]=stTag(t.st);
+return "<div class='tool'><div class='row'><b>"+(TOOLS.indexOf(t)+1)+". "+t.n+"</b><span class='tag "+cls+"'>"+label+"</span><span class='tag' style='background:#33250f;color:#fcd34d'>"+t.type+"</span><span class='mut'>"+t.v+"・"+t.lang+"</span></div>"+
+"<p style='margin:8px 0'>"+t.desc+"</p><p class='mut' style='margin:4px 0'><b>用途：</b>"+t.use+"</p>"+
+"<p class='mut' style='margin:4px 0'><b>狀態備註：</b>"+t.note+"</p>"+
+[["能力",t.power],["易上手",t.easy],["量產",t.scale]].map(b=>"<div class='row'><span style='width:52px' class='mut'>"+b[0]+"</span><div class='bar' style='flex:1'><i style='width:"+b[1]+"%'></i></div><span>"+b[1]+"</span></div>").join("")+
+"<p class='mut' style='margin:4px 0'>跑 JS："+(t.js?"✅":"❌（需搭配開頁工具）")+"・AI 自適應："+(t.ai?"✅":"—")+"・流水線位置："+t.step+"</p>"+
+"<div class='row'><button class='ghost' onclick=\"genFor('"+t.n+"')\">產生安裝/範例</button>"+
+"<button class='ghost' onclick=\"toggleCmp('"+t.n+"')\">"+(cmpSet.has(t.n)?"✓ 已勾選比較":"加入比較")+"</button></div></div>"}).join("");
+renderCmpBtns();return rows}
+function quickFilter(k){if(k==="ready"){$("fStatus").value="ready";$("q").value=""}
+else if(k==="key"){$("fStatus").value="key";$("q").value=""}
+else if(k==="ai"){$("fStatus").value="";$("q").value="";$("fType").value="";
+const rows=TOOLS.filter(t=>t.ai);$("toolMsg").textContent="AI 自適應共 "+rows.length+" 件（能力分數排序）。";
+$("fSort").value="power";renderTools();
+document.querySelectorAll("#toolGrid .tool").forEach((el,i)=>{}); 
+const grid=$("toolGrid");const keep=new Set(rows.map(t=>t.n));
+[...grid.children].forEach((el,i)=>{const name=el.querySelector("b").textContent.replace(/^\d+\.\s*/,"");if(!keep.has(name))el.style.display="none"});
+return}
+else{$("fStatus").value="";$("q").value="";$("fType").value=""}
+renderTools()}
+function exportTools(){let csv="name,version,status,type,lang,js,ai,power,easy,scale,note\n";
+TOOLS.forEach(t=>csv+=[t.n,t.v,t.st,t.type,t.lang,t.js,t.ai,t.power,t.easy,t.scale,'"'+t.note+'"'].join(",")+"\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="crawler-arsenal.csv";a.click()}
+function renderCmpBtns(){$("cmpBtns").innerHTML=TOOLS.map(t=>"<button class='"+(cmpSet.has(t.n)?"on":"ghost")+"' onclick=\"toggleCmp('"+t.n+"')\">"+(cmpSet.has(t.n)?"✓ ":"")+t.n+"</button>").join("")}
+function toggleCmp(n){if(cmpSet.has(n))cmpSet.delete(n);else{if(cmpSet.size>=3){$("cmpMsg").textContent="最多勾 3 件，先取消一件。";return}cmpSet.add(n)}
+renderCmpBtns();renderToolsKeep()}
+function renderToolsKeep(){/* 只更新卡片按鈕文字：重渲染但保留篩選 */const q=$("q").value;renderTools();$("q").value=q}
+function clearCompare(){cmpSet.clear();renderCmpBtns();$("cmpTable").innerHTML="";$("cmpMsg").textContent="已清除勾選。";renderTools()}
+function comparePreset(){cmpSet=new Set(["Scrapy","Crawlee","Scrapling"]);renderCmpBtns();compareTools()}
+function compareTools(){const sel=TOOLS.filter(t=>cmpSet.has(t.n));
+if(sel.length<2){$("cmpMsg").textContent="至少勾 2 件才能比較（目前 "+sel.length+" 件）。";return}
+const rows=[["狀態",t=>stTag(t.st)[1]],["類型",t=>t.type],["語言",t=>t.lang],["版本",t=>t.v],
+["跑 JavaScript",t=>t.js?"✅":"❌"],["AI 自適應",t=>t.ai?"✅":"—"],
+["能力分數",t=>t.power],["易上手",t=>t.easy],["量產能力",t=>t.scale],["流水線位置",t=>t.step],
+["一句話",t=>t.desc.split("。")[0]+"。"],["最適合",t=>t.use],["缺什麼/注意",t=>t.note],["安裝",t=>"<code>"+t.install+"</code>"]];
+$("cmpTable").innerHTML="<tr><th>項目</th>"+sel.map(t=>"<th>"+t.n+"</th>").join("")+"</tr>"+
+rows.map(r=>"<tr><td><b>"+r[0]+"</b></td>"+sel.map(t=>"<td style='text-align:left'>"+r[1](t)+"</td>").join("")+"</tr>").join("");
+const bestPower=sel.slice().sort((a,b)=>b.power-a.power)[0],bestEasy=sel.slice().sort((a,b)=>b.easy-a.easy)[0],bestScale=sel.slice().sort((a,b)=>b.scale-a.scale)[0];
+$("cmpMsg").innerHTML="結論：能力最強 <b>"+bestPower.n+"</b>（"+bestPower.power+"）、最好上手 <b>"+bestEasy.n+"</b>（"+bestEasy.easy+"）、最能 量產 <b>"+bestScale.n+"</b>（"+bestScale.scale+"）。分數為盤點評級（0~100），依實測與文件評估。"}
+$("genTool").innerHTML=TOOLS.map(t=>"<option>"+t.n+"</option>").join("");
+function genFor(n){$("genTool").value=n;genScript();$("scriptOut").scrollIntoView({behavior:"smooth"})}
+function genScript(){const t=TOOLS.find(x=>x.n===$("genTool").value);const os=$("genOS").value;const url=$("genUrl").value.trim()||"https://example.com";
+const py=t.lang.includes("Python"),ts=t.lang.includes("TypeScript");
+let head=os==="win"?"# Windows PowerShell\n":"#!/usr/bin/env bash\nset -e\n";
+let venv=py?(os==="win"?"python -m venv .venv\n.venv\\Scripts\\Activate.ps1\n":"python3 -m venv .venv\nsource .venv/bin/activate\n"):"";
+let out=head+"# === "+t.n+" "+t.v+"（"+t.type+"）===\n# 狀態："+stTag(t.st)[1]+"｜"+t.note+"\n\n# 1) 安裝\n"+venv+t.install+"\n\n# 2) 最小範例（目標："+url+"）\n"+t.ex.replace(/\{URL\}/g,url)+"\n\n# 3) 注意事項\n# - 只抓公開資料、遵守網站規則、放慢速度\n";
+if(t.st==="key")out+="# - ⚠️ 這件缺 Key/環境："+t.note+" 補齊前範例跑不完整\n";
+if(t.st==="blocked")out+="# - ⛔ 這台機器跑不動："+t.note+" 建議改用 Crawl4AI 替代\n";
+if(!t.js)out+="# - 這件不跑 JavaScript，動態頁先用 Moli 開頁再餵給它\n";
+out+="# - 本站為盤點展示，指令請在自己機器執行並自行確認版本\n";
+$("scriptOut").value=out;
+$("genMsg").textContent="已產生 "+t.n+" 的"+(os==="win"?" PowerShell":" bash")+" 指令（"+out.length+" 字）。"+(t.st!=="ready"?"注意：這件目前"+stTag(t.st)[1]+"，缺件已寫在指令註解裡。":"這件裝好能用，可直接試。")}
+function copyScript(){if(!$("scriptOut").value)genScript();
+if(navigator.clipboard)navigator.clipboard.writeText($("scriptOut").value).then(()=>$("genMsg").textContent="已複製。");
+else{$("scriptOut").select();document.execCommand("copy");$("genMsg").textContent="已複製（fallback）。"}}
+function downloadScript(){if(!$("scriptOut").value)genScript();const ext=$("genOS").value==="win"?"ps1":"sh";
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("scriptOut").value],{type:"text/plain"}));a.download=$("genTool").value.toLowerCase()+"-setup."+ext;a.click()}
+function wizardScore(t,need){let s=0;const why=[];
+if(need.site==="social"){if(t.n==="Agent-Reach"){s+=60;why.push("專打社群平台")}else s-=20}
+if(need.site==="recon"){if(t.n==="Katana"){s+=60;why.push("偵察專門")}else if(t.type.includes("量產"))s+=10}
+if(need.site==="js"){if(t.js){s+=25;why.push("能跑 JS")}else{s-=25;why.push("不跑 JS 扣分")}}
+if(need.site==="static"){if(!t.js)s+=12;if(t.easy>70)s+=8}
+if(need.site==="unknown"){if(t.ai){s+=30;why.push("AI 自適應陌生結構")}else s-=10}
+if(need.scale==="big"){s+=t.scale*0.45;if(t.scale>85)why.push("量產能力 "+t.scale)}
+if(need.scale==="mid")s+=t.scale*0.25;
+if(need.scale==="small")s+=t.easy*0.3;
+if(need.act==="yes"){if(t.type.includes("操作")){s+=45;why.push("能操作網站")}else s-=25}
+if(need.out==="md"){if(t.type.includes("Markdown")){s+=45;why.push("輸出 markdown")}else s-=8}
+if(need.out==="fields"){if(t.type.includes("抓欄位")||t.type.includes("量產")){s+=30;why.push("結構化欄位強")}}
+if(need.out==="urls"){if(t.n==="Katana")s+=40;else s-=10}
+if(need.out==="json"&&t.ai)s+=18;
+if(need.key==="no"&&t.st==="key"){s-=55;why.push("缺 Key 且你沒有")}
+if(need.key==="yes"&&t.st==="key"){s+=8;why.push("有 Key 可解鎖")}
+if(t.st==="blocked"){s-=70;why.push("這台跑不動")}
+if(need.lang==="python"&&t.lang.includes("Python"))s+=14;
+if(need.lang==="ts"&&t.lang.includes("TypeScript"))s+=14;
+if(t.st==="ready")s+=10;
+s+=t.power*0.12;
+return{s,why}}
+function wizard(){const need={site:$("wzSite").value,scale:$("wzScale").value,act:$("wzAct").value,out:$("wzOut").value,key:$("wzKey").value,lang:$("wzLang").value};
+const ranked=TOOLS.map(t=>Object.assign({t},wizardScore(t,need))).sort((a,b)=>b.s-a.s);
+const top=ranked.slice(0,4);
+$("wizardOut").innerHTML="<h3>推薦組合（依你的需求即時評分）</h3>"+
+top.map((r,i)=>"<div class='tool' style='margin:8px 0'><div class='row'><b>"+(i+1)+". "+r.t.n+"</b><span class='tag "+stTag(r.t.st)[0]+"'>"+stTag(r.t.st)[1]+"</span><span>推薦分 <b>"+fmt(r.s)+"</b></span></div>"+
+"<div class='bar' style='margin:6px 0'><i style='width:"+Math.max(2,Math.min(100,r.s))+"%'></i></div>"+
+"<p class='mut' style='margin:2px 0'>理由："+(r.why.join("、")||"綜合能力")+"。"+r.t.use+"</p>"+
+"<button class='ghost' onclick=\"genFor('"+r.t.n+"')\">產生它的安裝/範例</button></div>").join("")+
+"<p class='mut'>完整排名："+ranked.map(r=>r.t.n+" "+fmt(r.s)).join(" ＞ ")+"。換需求再按一次，排名即時重算。</p>"}
+function wizardPreset(k){const set=(site,scale,act,out,key,lang)=>{$("wzSite").value=site;$("wzScale").value=scale;$("wzAct").value=act;$("wzOut").value=out;$("wzKey").value=key;$("wzLang").value=lang;wizard()};
+if(k==="exam")set("static","big","no","fields","no","python");
+else if(k==="price")set("js","mid","no","fields","no","python");
+else if(k==="seo")set("js","mid","no","md","no","python");
+else set("social","small","no","json","no","any")}
+$("pipeSelects").innerHTML=[1,2,3,4,5].map(i=>"<select id='pipe"+i+"'><option value=''>（第 "+i+" 步：不用）</option>"+TOOLS.map(t=>"<option>"+t.n+"</option>").join("")+"</select>").join("<span>→</span>");
+function pipePreset(){["Katana","Moli","Crawl4AI","Scrapling","Scrapy"].forEach((n,i)=>$("pipe"+(i+1)).value=n);buildPipeline()}
+function buildPipeline(){const sel=[1,2,3,4,5].map(i=>$("pipe"+i).value).filter(Boolean).map(n=>TOOLS.find(t=>t.n===n));
+if(sel.length<2){$("pipeOut").innerHTML="<p class='mut'>至少選 2 件才能組流水線。</p>";return}
+const issues=[],goods=[];
+sel.forEach(t=>{if(t.st==="key")issues.push(t.n+" 缺 Key（"+t.note+"）");if(t.st==="blocked")issues.push(t.n+" 這台跑不動，建議換 Crawl4AI")});
+const langs=[...new Set(sel.map(t=>t.lang.split("/")[0]))];
+if(langs.length>1)issues.push("跨語言（"+langs.join("＋")+"），需要用檔案/管線銜接，整合成本較高");else goods.push("同一語言路線（"+langs[0]+"），銜接容易");
+if(sel.some(t=>!t.js)&&sel.some(t=>t.js))goods.push("有開頁工具補 JS，靜態工具負責量產，分工合理");
+if(sel.every(t=>!t.js))issues.push("整條線都不跑 JS，遇到動態網站會抓不到資料");
+const steps=sel.map(t=>t.step);const dupSteps=steps.filter((s,i)=>steps.indexOf(s)!==i);
+if(dupSteps.length)issues.push("步驟重複（"+[...new Set(dupSteps)].join("、")+"），可能功能重疊");
+const avgPower=sel.reduce((s,t)=>s+t.power,0)/sel.length;
+$("pipeOut").innerHTML="<p><b>流水線：</b>"+sel.map(t=>t.n+"（"+t.step+"）").join(" → ")+"</p>"+
+"<p>平均能力分 "+fmt(avgPower)+"。"+(goods.length?"<br>✅ "+goods.join("<br>✅ "):"")+(issues.length?"<br>⚠️ "+issues.join("<br>⚠️ "):"<br>✅ 無相容性問題，這條線現在就能跑。")+"</p>"+
+"<p class='mut'>執行順序："+sel.map((t,i)=>(i+1)+". "+t.n+"："+t.use).join(" ")+"</p>"}
+function speedCalc(){const n=parseFloat($("batchN").value)||0;const total=n*28.95;
+$("speedOut").textContent=n+" 批 × 28.95 秒 = "+fmt(total,0)+" 秒 ≈ "+fmt(total/3600,2)+" 小時（合規循序抓取估算，瓶頸在對方伺服器打包）。"}
+const COV=[["13 件武器盤點（功能/用途/狀態）","✅完整","依 2026-12-29 實測盤點"],["搜尋/篩選/排序","✅真運算","關鍵字＋狀態＋類型＋5 種排序"],["2~3 件並排比較","✅真運算","14 欄位對照＋結論"],["安裝/範例指令產生","✅真運算","依工具/OS/目標網址產生，可下載"],["策略精靈推薦","✅真運算","6 需求維度評分排名"],["流水線組裝相容檢查","✅真運算","缺 Key/跨語言/JS 覆蓋檢查"],["考選部合規測速紀錄","✅實測數據","28.95 秒/批，含換算器"],["在本頁直接執行爬蟲","⛔blocked","靜態頁不執行；指令在自己機器跑"],["缺 Key 工具實測","⛔blocked","補 LLM Key 後需再實測"]];
+$("coverage").innerHTML="<tr><th>項目</th><th>狀態</th><th style='text-align:left'>說明</th></tr>"+COV.map(c=>"<tr><td>"+c[0]+"</td><td>"+c[1]+"</td><td style='text-align:left'>"+c[2]+"</td></tr>").join("");
+renderTools();genScript();wizard();speedCalc();
 </script>
-</body>
-</html>
+<div class="wrap" style="padding-top:0">
+<section class="card"><h2>⑩ 決策矩陣（自己定權重，13 件全排名）</h2>
+<p class="mut">能力、易上手、量產三個維度給權重，13 件即時加權排名。跟策略精靈不同：這裡不看需求情境，純看你重視什麼。</p>
+<div class="grid3">
+<div><label>能力權重</label><input id="dmPower" type="number" value="50" style="width:100%"></div>
+<div><label>易上手權重</label><input id="dmEasy" type="number" value="30" style="width:100%"></div>
+<div><label>量產權重</label><input id="dmScale" type="number" value="20" style="width:100%"></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="decisionMatrix()">計算排名</button>
+<button class="ghost" onclick="dmPreset('beginner')">新手優先（易上手為主）</button>
+<button class="ghost" onclick="dmPreset('pro')">高手優先（能力為主）</button>
+<button class="ghost" onclick="dmPreset('factory')">工廠優先（量產為主）</button></div>
+<div class="scroll"><table id="dmTable" style="margin-top:10px"></table></div>
+<p class="mut" id="dmMsg"></p></section>
+
+<section class="card"><h2>⑪ 抓取成本估算器（時間＋LLM 費用）</h2>
+<p class="mut">AI 自適應爬蟲每頁都要叫 LLM，量產前先算錢：輸入頁數、每頁 token、模型單價、循序/併發，估總成本與時間。傳統爬蟲（Scrapy/Scrapling）LLM 費用為 0。</p>
+<div class="grid4">
+<div><label>總頁數</label><input id="costPages" type="number" value="10000" style="width:100%"></div>
+<div><label>每頁 LLM token（AI 工具）</label><input id="costTok" type="number" value="3000" step="500" style="width:100%"></div>
+<div><label>模型單價（美元/百萬 token）</label><input id="costPrice" type="number" value="0.5" step="0.1" style="width:100%"></div>
+<div><label>每頁耗時秒（循序）</label><input id="costSec" type="number" value="2" step="0.5" style="width:100%"></div>
+<div><label>併發數</label><input id="costConc" type="number" value="4" style="width:100%"></div>
+<div><label>匯率（台幣/美元）</label><input id="costFx" type="number" value="32" style="width:100%"></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="costCalc()">估算成本</button>
+<button class="ghost" onclick="costPreset('small')">範例：少量高價值 200 頁</button>
+<button class="ghost" onclick="costPreset('big')">範例：量產 50 萬頁</button></div>
+<div class="grid3" id="costOut" style="margin-top:12px"></div>
+<p class="mut" id="costMsg"></p></section>
+
+<section class="card"><h2>⑫ 常見問題（學習筆記）</h2>
+<details><summary>AI 自適應爬蟲是最強一級，為什麼還要傳統爬蟲？</summary><p>AI 自適應（ScrapeGraphAI、browser-use、Stagehand）強在陌生網站與改版自癒，但每頁叫 LLM 有成本與延遲，量產十萬頁不划算。實務打法：AI 工具先探路、確認結構，傳統工具（Scrapy/Scrapling）接手量產，改版時再叫 AI 修。</p></details>
+<details><summary>Scrapy 不跑 JS 是不是很弱？</summary><p>不是弱，是分工。Scrapy 專心做排程、去重、管線；開頁跑 JS 交給 Moli 或瀏覽器引擎。硬把瀏覽器塞進量產框架，每頁成本暴增。流水線組裝器就是在檢查這種分工。</p></details>
+<details><summary>缺 Key 的 3 件補了 Key 就能用嗎？</summary><p>ScrapeGraphAI 補 LLM Key（或本地 Ollama）基本就能跑；Stagehand 還要真 Chrome 或 Browserbase；Skyvern 還要 Docker＋PostgreSQL 大機器。補齊後都要再實測一次才算數，盤點表就是這樣寫的。</p></details>
+<details><summary>Firecrawl 星星最高，為什麼不用它？</summary><p>自架要 Docker 整套服務約 8GB RAM，這台跑不動；雲端版要付費 Key。功能上 Crawl4AI 已可替代（HTML 轉 markdown），先用能跑的，大機器到位再評估。</p></details>
+<details><summary>爬蟲速度越快越好嗎？</summary><p>不是。太快會給對方伺服器造成負擔、觸發封鎖，也違反禮貌抓取原則。考選部測速的重點是合規上限內最佳化自己這邊（表單直送），瓶頸在對方打包時就等，不突破規則。</p></details>
+<details><summary>怎麼判斷一個新爬蟲工具值不值得收進武器庫？</summary><p>看四件事：解決哪個流水線位置（摸路/開頁/整理/抓欄位/量產/社群/操作）、跟現有武器重不重疊、這台機器跑不跑得動、缺不缺 Key。重疊又跑不動的，存原始碼備用就好，不必硬裝。</p></details>
+</section></div>
+<script>
+function decisionMatrix(){const wp=parseFloat($("dmPower").value)||0,we=parseFloat($("dmEasy").value)||0,ws=parseFloat($("dmScale").value)||0;
+const sum=wp+we+ws||1;
+const rows=TOOLS.map(t=>({t,score:(t.power*wp+t.easy*we+t.scale*ws)/sum})).sort((a,b)=>b.score-a.score);
+$("dmTable").innerHTML="<tr><th>排名</th><th>工具</th><th>加權分</th><th>能力</th><th>易上手</th><th>量產</th><th>狀態</th></tr>"+
+rows.map((r,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+r.t.n+"</b></td><td><b>"+fmt(r.score,1)+"</b></td><td>"+r.t.power+"</td><td>"+r.t.easy+"</td><td>"+r.t.scale+"</td><td><span class='tag "+stTag(r.t.st)[0]+"'>"+stTag(r.t.st)[1]+"</span></td></tr>").join("");
+$("dmMsg").textContent="權重 能力"+wp+"／易上手"+we+"／量產"+ws+"：第一名 "+rows[0].t.n+"（"+fmt(rows[0].score,1)+" 分）。注意：排名不考慮缺 Key/跑不動，實用前先看狀態欄。"}
+function dmPreset(k){const set=(p,e,s)=>{$("dmPower").value=p;$("dmEasy").value=e;$("dmScale").value=s;decisionMatrix()};
+if(k==="beginner")set(20,65,15);else if(k==="pro")set(70,10,20);else set(25,10,65)}
+function costCalc(){const v=id=>parseFloat($(id).value)||0;
+const pages=v("costPages"),tok=v("costTok"),price=v("costPrice"),sec=v("costSec"),conc=Math.max(1,v("costConc")),fx=v("costFx");
+const llmUSD=pages*tok/1e6*price,llmTWD=llmUSD*fx;
+const hours=pages*sec/conc/3600;
+$("costOut").innerHTML=[["AI 工具 LLM 總費用","US$ "+fmt(llmUSD,2),"約 NT$ "+Math.round(llmTWD).toLocaleString()],
+["每頁 LLM 成本","NT$ "+fmt(llmTWD/Math.max(1,pages),3),tok+" token/頁"],
+["傳統工具 LLM 費用","NT$ 0","Scrapy/Scrapling 不叫 LLM"],
+["循序+併發總時間",fmt(hours,2)+" 小時",pages.toLocaleString()+" 頁 × "+sec+" 秒 ÷ 併發 "+conc],
+["若不併發",fmt(pages*sec/3600,2)+" 小時","禮貌抓取常需限速"],
+["建議",pages>5000?"傳統量產＋AI 探路":"AI 直接抓可接受",pages>5000?"AI 費用與時間都不划算量產":"少量高價值，AI 省開發時間"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b style='font-size:16px'>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("");
+$("costMsg").textContent="估算不含代理/伺服器費用。併發越高越快，但越容易被對方限流封鎖——合法守則說速度放慢。"}
+function costPreset(k){if(k==="small"){$("costPages").value=200;$("costTok").value=3000}
+else{$("costPages").value=500000;$("costTok").value=3000}
+costCalc()}
+decisionMatrix();costCalc();
+</script></body></html>
