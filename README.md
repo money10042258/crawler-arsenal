@@ -1,5 +1,5 @@
-# 爬蟲武器庫全覽
+# crawler-arsenal
 
-13 件爬蟲工具：詳細功能、用途、安裝狀態、缺什麼備注，附考選部合規測速日誌（8 科一批 28.95 秒）。
+爬蟲武器庫全覽：16件最強合集，Spider/Camoufox/nodriver新增與修活實測。
 
-網站：https://money10042258.github.io/crawler-arsenal/
+各展示站依原專案公開文件/README 規格重現供學習展示，不是原版軟體；原專案版權歸原作者。
